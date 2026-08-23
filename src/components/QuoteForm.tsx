@@ -1,0 +1,509 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { site } from "@/config/site";
+import { cn } from "@/lib/cn";
+import {
+  frequencies,
+  propertyTypes,
+  serviceOptions,
+  sizeRanges,
+  type QuoteInput,
+} from "@/lib/quote";
+import { Icon } from "./Icons";
+
+/**
+ * Multi-step quote request. One question per screen with a progress indicator —
+ * it converts better than one long form and it reads as considered rather than
+ * transactional.
+ *
+ * Accessibility notes:
+ *  - Each step is a <fieldset> with a <legend>; the legend is the question.
+ *  - Step changes are announced through an aria-live region.
+ *  - Focus moves to the new step heading on every advance, so keyboard and
+ *    screen-reader users are never stranded at the bottom of the page.
+ *  - No placeholder-as-label anywhere. Every input has a real <label>.
+ */
+
+type Draft = Partial<QuoteInput> & { services: string[] };
+
+const STEPS = ["Property", "Size", "Frequency", "Services", "Your details"] as const;
+
+export function QuoteForm() {
+  const params = useSearchParams();
+  const audience = params.get("path"); // "residential" | "commercial", from the split paths
+
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useState<Draft>({
+    services: [],
+    propertyType: audience === "commercial" ? "office" : audience === "residential" ? "home" : undefined,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const headingRef = useRef<HTMLLegendElement>(null);
+  const firstRender = useRef(true);
+  const formId = useId();
+
+  // Move focus to the question on each step change — but not on first paint,
+  // which would yank the page down before the visitor has read anything.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
+
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setErrors((e) => {
+      const { [key as string]: _removed, ...rest } = e;
+      return rest;
+    });
+  };
+
+  const toggleService = (value: string) => {
+    setDraft((d) => ({
+      ...d,
+      services: d.services.includes(value)
+        ? d.services.filter((s) => s !== value)
+        : [...d.services, value],
+    }));
+    setErrors((e) => {
+      const { services: _removed, ...rest } = e;
+      return rest;
+    });
+  };
+
+  function validateStep(index: number): boolean {
+    const next: Record<string, string> = {};
+    if (index === 0 && !draft.propertyType) next.propertyType = "Choose a property type.";
+    if (index === 1 && !draft.size) next.size = "Choose an approximate size.";
+    if (index === 2 && !draft.frequency) next.frequency = "Choose how often we should visit.";
+    if (index === 3 && draft.services.length === 0)
+      next.services = "Choose at least one service, or select “Not sure — advise us.”";
+    if (index === 4) {
+      if (!draft.name || draft.name.trim().length < 2) next.name = "Please enter your name.";
+      if (!draft.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email))
+        next.email = "Please enter a valid email address.";
+      if (!draft.phone || !/^[\d\s().+-]{10,}$/.test(draft.phone))
+        next.phone = "Please enter a phone number we can reach you on.";
+      if (!draft.address || draft.address.trim().length < 5)
+        next.address = "Please enter the property address.";
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  function advance() {
+    if (!validateStep(step)) return;
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (step < STEPS.length - 1) {
+      advance();
+      return;
+    }
+    if (!validateStep(step)) return;
+
+    setState("sending");
+    setServerError(null);
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        setErrors(body.fieldErrors ?? {});
+        setServerError(body.message ?? "Something went wrong. Please call us instead.");
+        setState("error");
+        return;
+      }
+      setState("sent");
+    } catch {
+      setServerError("We could not reach the server. Please call us instead.");
+      setState("error");
+    }
+  }
+
+  if (state === "sent") {
+    return <SentPanel name={draft.name} />;
+  }
+
+  const progress = ((step + 1) / STEPS.length) * 100;
+
+  return (
+    <div>
+      {/* ── Progress ─────────────────────────────────────────────────────── */}
+      <div className="mb-10 md:mb-14">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="text-eyebrow uppercase text-warm-grey">
+            Step {step + 1} of {STEPS.length}
+          </p>
+          <p className="text-eyebrow uppercase text-warm-grey">{STEPS[step]}</p>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Quote request progress"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+          className="mt-3 h-px w-full bg-warm-rule"
+        >
+          <div
+            className="h-px bg-brass transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Announce step changes to assistive tech. */}
+      <p aria-live="polite" className="sr-only">
+        Step {step + 1} of {STEPS.length}: {STEPS[step]}
+      </p>
+
+      <form onSubmit={handleSubmit} noValidate>
+        {/* Honeypot — visually and programmatically hidden from people. */}
+        <div className="absolute h-px w-px overflow-hidden opacity-0" aria-hidden="true">
+          <label htmlFor={`${formId}-company`}>Company (leave blank)</label>
+          <input
+            id={`${formId}-company`}
+            name="company"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            onChange={(e) => set("company", e.target.value)}
+          />
+        </div>
+
+        {step === 0 && (
+          <ChoiceStep
+            legendRef={headingRef}
+            question="What kind of property is it?"
+            help="This decides who reviews your request."
+            name="propertyType"
+            options={propertyTypes}
+            value={draft.propertyType}
+            onChange={(v) => set("propertyType", v as QuoteInput["propertyType"])}
+            error={errors.propertyType}
+          />
+        )}
+
+        {step === 1 && (
+          <ChoiceStep
+            legendRef={headingRef}
+            question="Roughly how large is it?"
+            help="An estimate is fine. We confirm at the walkthrough."
+            name="size"
+            options={sizeRanges}
+            value={draft.size}
+            onChange={(v) => set("size", v as QuoteInput["size"])}
+            error={errors.size}
+          />
+        )}
+
+        {step === 2 && (
+          <ChoiceStep
+            legendRef={headingRef}
+            question="How often should we come?"
+            help="Most clients start weekly and adjust after a month."
+            name="frequency"
+            options={frequencies}
+            value={draft.frequency}
+            onChange={(v) => set("frequency", v as QuoteInput["frequency"])}
+            error={errors.frequency}
+          />
+        )}
+
+        {step === 3 && (
+          <fieldset>
+            <legend
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-display-m outline-none"
+            >
+              What do you need handled?
+            </legend>
+            <p className="mt-4 text-body text-warm-grey">Choose as many as apply.</p>
+            {errors.services && <FieldError id="services-error">{errors.services}</FieldError>}
+            <div
+              className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2"
+              aria-describedby={errors.services ? "services-error" : undefined}
+            >
+              {serviceOptions.map((option) => {
+                const checked = draft.services.includes(option.value);
+                return (
+                  <label
+                    key={option.value}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-4 bg-ground p-5 transition-colors duration-300 hover:bg-ground-deep",
+                      checked && "bg-ground-deep",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      name="services"
+                      value={option.value}
+                      checked={checked}
+                      onChange={() => toggleService(option.value)}
+                      className="h-4 w-4 shrink-0 accent-[#1f3d38]"
+                    />
+                    <span className="text-body">{option.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
+        {step === 4 && (
+          <fieldset>
+            <legend
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-display-m outline-none"
+            >
+              Where should we send the scope?
+            </legend>
+            <p className="mt-4 text-body text-warm-grey">
+              We reply within one business day with a walkthrough time.
+            </p>
+
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              <TextField
+                id={`${formId}-name`}
+                label="Full name"
+                autoComplete="name"
+                value={draft.name ?? ""}
+                onChange={(v) => set("name", v)}
+                error={errors.name}
+              />
+              <TextField
+                id={`${formId}-email`}
+                label="Email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={draft.email ?? ""}
+                onChange={(v) => set("email", v)}
+                error={errors.email}
+              />
+              <TextField
+                id={`${formId}-phone`}
+                label="Phone"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                value={draft.phone ?? ""}
+                onChange={(v) => set("phone", v)}
+                error={errors.phone}
+              />
+              <TextField
+                id={`${formId}-address`}
+                label="Property address"
+                autoComplete="street-address"
+                value={draft.address ?? ""}
+                onChange={(v) => set("address", v)}
+                error={errors.address}
+              />
+              <div className="sm:col-span-2">
+                <label htmlFor={`${formId}-notes`} className="block text-small font-medium">
+                  Anything we should know
+                  <span className="ml-2 font-normal text-warm-grey">Optional</span>
+                </label>
+                <textarea
+                  id={`${formId}-notes`}
+                  rows={4}
+                  value={draft.notes ?? ""}
+                  onChange={(e) => set("notes", e.target.value)}
+                  className="mt-2 w-full border border-warm-rule bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300 focus:border-brass-deep"
+                />
+              </div>
+            </div>
+
+            {serverError && (
+              <p role="alert" className="mt-8 border-l-2 border-brass-deep pl-4 text-small text-ink">
+                {serverError} You can always reach us at{" "}
+                <a href={site.phoneHref} className="link-underline font-medium">
+                  {site.phone}
+                </a>
+                .
+              </p>
+            )}
+          </fieldset>
+        )}
+
+        {/* ── Controls ───────────────────────────────────────────────────── */}
+        <div className="mt-12 flex flex-col-reverse gap-4 border-t border-warm-rule pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            disabled={step === 0}
+            className="inline-flex items-center gap-2 self-start text-small font-medium text-warm-grey transition-colors duration-300 hover:text-ink disabled:pointer-events-none disabled:opacity-0"
+          >
+            <Icon name="arrow" className="h-4 w-4 rotate-180" />
+            Back
+          </button>
+
+          <button
+            type="submit"
+            disabled={state === "sending"}
+            className="inline-flex w-full items-center justify-center gap-2.5 bg-brand px-8 py-4 text-small font-medium text-ground transition-colors duration-500 hover:bg-brand-deep disabled:opacity-45 sm:w-auto"
+          >
+            {step < STEPS.length - 1
+              ? "Continue"
+              : state === "sending"
+                ? "Sending…"
+                : "Send my request"}
+            <Icon name="arrow" className="h-4 w-4" />
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+function ChoiceStep({
+  question,
+  help,
+  name,
+  options,
+  value,
+  onChange,
+  error,
+  legendRef,
+}: {
+  question: string;
+  help: string;
+  name: string;
+  options: readonly { value: string; label: string; hint?: string }[];
+  value?: string;
+  onChange: (value: string) => void;
+  error?: string;
+  legendRef: React.RefObject<HTMLLegendElement | null>;
+}) {
+  const errorId = `${name}-error`;
+  return (
+    <fieldset aria-describedby={error ? errorId : undefined}>
+      <legend ref={legendRef} tabIndex={-1} className="font-display text-display-m outline-none">
+        {question}
+      </legend>
+      <p className="mt-4 text-body text-warm-grey">{help}</p>
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+
+      <div className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2">
+        {options.map((option) => {
+          const checked = value === option.value;
+          return (
+            <label
+              key={option.value}
+              className={cn(
+                "flex cursor-pointer items-start gap-4 bg-ground p-5 transition-colors duration-300 hover:bg-ground-deep",
+                checked && "bg-ground-deep",
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={checked}
+                onChange={() => onChange(option.value)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#1f3d38]"
+              />
+              <span>
+                <span className="block text-body">{option.label}</span>
+                {option.hint && (
+                  <span className="mt-1 block text-small text-warm-grey">{option.hint}</span>
+                )}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  type = "text",
+  autoComplete,
+  inputMode,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  type?: string;
+  autoComplete?: string;
+  inputMode?: "email" | "tel" | "text";
+}) {
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id} className="block text-small font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(
+          "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
+          error ? "border-brass-deep" : "border-warm-rule focus:border-brass-deep",
+        )}
+      />
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </div>
+  );
+}
+
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="mt-2 text-small text-ink">
+      <span aria-hidden="true" className="mr-2 text-brass-deep">
+        —
+      </span>
+      {children}
+    </p>
+  );
+}
+
+function SentPanel({ name }: { name?: string }) {
+  return (
+    <div className="border-t border-brass pt-10">
+      <p className="text-eyebrow uppercase text-warm-grey">Request received</p>
+      <h2 className="mt-6 font-display text-display-m">
+        Thank you{name ? `, ${name.split(" ")[0]}` : ""}. It is with us.
+      </h2>
+      <p className="mt-6 max-w-[52ch] text-body text-warm-grey">
+        A scheduler will reply within one business day with a walkthrough time and a written scope.
+        If it is urgent, call{" "}
+        <a href={site.phoneHref} className="link-underline font-medium text-ink">
+          {site.phone}
+        </a>
+        .
+      </p>
+    </div>
+  );
+}

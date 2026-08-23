@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS — change the brand here and nowhere else.
+   Tailwind v4 reads this block and generates utilities from it, so
+   `--color-brand` becomes `bg-brand`, `text-brand`, `border-brand`, etc.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Palette ────────────────────────────────────────────────────────────
+     Contrast ratios noted against the ground; all body text clears WCAG AA. */
+  --color-ground: #f7f5f1;        /* warm off-white — never pure white       */
+  --color-ground-deep: #efebe4;   /* recessed panels, form fields            */
+  --color-ink: #14181c;           /* deep charcoal — never pure black 16.9:1 */
+  --color-brand: #1f3d38;         /* deep muted green-teal, dark bands       */
+  --color-brand-deep: #162c28;    /* footer, pressed states                  */
+  --color-brass: #b08d57;         /* brushed brass — rules, on-dark accents  */
+  --color-brass-deep: #8a6a38;    /* brass for TEXT + focus rings — 4.6:1    */
+  --color-brass-light: #c9a66b;   /* brass for TEXT on the dark brand — 5.1:1 */
+  --color-warm-grey: #6b635a;     /* secondary text — 5.4:1                  */
+  --color-warm-rule: #ddd8ce;     /* hairline dividers, non-text             */
+  --color-on-dark: #eae6df;       /* body copy inside dark bands — 10.2:1    */
+  --color-on-dark-muted: #c9c4ba; /* secondary copy on dark — 6.8:1          */
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     Two families. Never a third, never a script. */
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Display scale — tight tracking, generous leading, per the direction. */
+  --text-display-xl: clamp(2.75rem, 6.2vw, 5.25rem);
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.028em;
+  --text-display-l: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-display-l--line-height: 1.08;
+  --text-display-l--letter-spacing: -0.022em;
+  --text-display-m: clamp(1.75rem, 3vw, 2.5rem);
+  --text-display-m--line-height: 1.14;
+  --text-display-m--letter-spacing: -0.02em;
+  --text-display-s: clamp(1.375rem, 2vw, 1.75rem);
+  --text-display-s--line-height: 1.2;
+  --text-display-s--letter-spacing: -0.018em;
+
+  /* Body scale — 17px base rising to 18px on wide screens. */
+  --text-lede: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-lede--line-height: 1.55;
+  --text-body: clamp(1.0625rem, 0.42vw + 0.96rem, 1.125rem);
+  --text-body--line-height: 1.65;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.6;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* ── Motion — slow, understated, one curve throughout. ─────────────────── */
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Rhythm ─────────────────────────────────────────────────────────────
+     Section padding 72–88px mobile → 120–160px desktop. */
+  --spacing-section: clamp(4.5rem, 9vw, 10rem);
+  --spacing-gutter: clamp(1.5rem, 6vw, 7.5rem);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  /* Visible focus ring in brass, everywhere, always. */
+  :focus-visible {
+    outline: 2px solid var(--color-brass-deep);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-ground);
+  }
+
+  /* Skip link — visible the moment it takes focus. */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: 100;
+    background: var(--color-brand);
+    color: var(--color-ground);
+    padding: 0.75rem 1.25rem;
+    transition: top 200ms var(--ease-calm);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPONENT PRIMITIVES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* Animated brass underline on inline links. */
+  .link-underline {
+    background-image: linear-gradient(var(--color-brass), var(--color-brass));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 500ms var(--ease-calm);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Images scale gently — 1.03 ceiling, never more. */
+  .media-zoom img,
+  .media-zoom .media-zoom-target {
+    transition: transform 800ms var(--ease-calm);
+  }
+  .media-zoom:hover img,
+  .media-zoom:hover .media-zoom-target {
+    transform: scale(1.03);
+  }
+
+  /* ── Photo grade ────────────────────────────────────────────────────────
+     Stock photography arrives from many photographers with many white
+     balances. One grade pulls it into a single warm system, which is what
+     makes imagery read as commissioned rather than sourced. Tune it here and
+     every photo on the site follows. */
+  .photo-grade {
+    filter: saturate(0.78) contrast(1.03) brightness(1.02) sepia(0.14);
+  }
+  .photo-wash {
+    background: linear-gradient(
+      190deg,
+      color-mix(in oklab, var(--color-brass) 10%, transparent) 0%,
+      color-mix(in oklab, var(--color-brand) 12%, transparent) 100%
+    );
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  /* Placeholder photography: a warm-graded tonal field, not grey static.
+     Delete this once real imagery lands — see README. */
+  .photo-placeholder {
+    background-color: var(--color-ground-deep);
+    background-image:
+      linear-gradient(140deg, color-mix(in oklab, var(--color-brand) 22%, transparent) 0%, transparent 58%),
+      linear-gradient(30deg, color-mix(in oklab, var(--color-brass) 20%, transparent) 0%, transparent 52%);
+  }
+  .photo-placeholder-dark {
+    background-color: var(--color-brand-deep);
+    background-image:
+      linear-gradient(140deg, color-mix(in oklab, var(--color-brass) 26%, transparent) 0%, transparent 60%),
+      linear-gradient(200deg, color-mix(in oklab, var(--color-ground) 12%, transparent) 0%, transparent 55%);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION — kill every transform, keep opacity only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .media-zoom:hover img,
+  .media-zoom:hover .media-zoom-target {
+    transform: none !important;
+  }
+}
