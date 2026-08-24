@@ -1,10 +1,13 @@
 # ClearPath Cleaning — Website
 
 > **This is a demonstration build.** ClearPath Cleaning is a fictional business.
-> The phone number, address, testimonials, team members, credentials, insurance
-> figures and the `4.9 / 212` review rating in this repository are all invented
-> placeholder content used to build and evaluate the site. **None of it
-> describes a real company, and none of it should be published as fact.**
+> The address, testimonials, team members, credentials, insurance figures and
+> the `4.9 / 212` review rating in this repository are all invented placeholder
+> content used to build and evaluate the site. **None of it describes a real
+> company, and none of it should be published as fact.**
+>
+> The telephone number in `src/config/site.ts` is a **real, dialable number**,
+> not a placeholder — treat it as live contact detail.
 > Every placeholder is centralised in `src/config/site.ts` and listed in the
 > pre-launch checklist at the bottom of this file.
 
@@ -78,7 +81,7 @@ metadata. **Change it here and nowhere else.**
 Values currently set to plausible placeholders — replace all of them before
 launch (each is marked `PLACEHOLDER` in the file):
 
-- `phone` / `phoneHref` / `email`
+- `email` (the phone number is already set to a real one)
 - `address` (including `latitude` / `longitude` for the map and schema)
 - `metro`, `serviceAreas` — currently the Charlotte, NC metro
 - `yearsInBusiness`, `founded`, `credentials`

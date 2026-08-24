@@ -17,8 +17,8 @@ export const site = {
   url: "https://clearpathcleaners.com",
 
   // ── Contact ───────────────────────────────────────────────────────────────
-  phone: "(704) 555-0148", // PLACEHOLDER
-  phoneHref: "tel:+17045550148", // PLACEHOLDER
+  phone: "(208) 850-1062",
+  phoneHref: "tel:+12088501062",
   email: "hello@clearpathcleaners.com", // PLACEHOLDER
 
   // ── Location & service area ───────────────────────────────────────────────
@@ -83,5 +83,5 @@ export const site = {
 
 export type Site = typeof site;
 
-/** "(704) 555-0148" → digits only, for tel: links built at runtime. */
+/** "(208) 850-1062" → digits only, for tel: links built at runtime. */
 export const phoneDigits = site.phone.replace(/\D/g, "");
