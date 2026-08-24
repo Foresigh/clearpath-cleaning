@@ -48,12 +48,16 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-ground/92 backdrop-blur-sm transition-colors duration-500",
+        "sticky top-0 z-50 bg-ground transition-colors duration-500",
         scrolled ? "border-b border-warm-rule" : "border-b border-transparent",
       )}
     >
       <div className="flex items-center justify-between gap-6 px-(--spacing-gutter) py-5">
-        <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+        <Link
+          href="/"
+          aria-label={`${site.name} — home`}
+          className="shrink-0 pointer-coarse:-my-2 pointer-coarse:py-2"
+        >
           <Wordmark className="text-[1.25rem] md:text-[1.4rem]" />
         </Link>
 
@@ -99,7 +103,7 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="flex h-10 w-10 items-center justify-center lg:hidden"
+            className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             <span aria-hidden="true" className="relative block h-3 w-6">

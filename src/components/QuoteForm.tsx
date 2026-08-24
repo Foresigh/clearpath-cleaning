@@ -347,7 +347,7 @@ export function QuoteForm() {
             type="button"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             disabled={step === 0}
-            className="inline-flex items-center gap-2 self-start text-small font-medium text-warm-grey transition-colors duration-300 hover:text-ink disabled:pointer-events-none disabled:opacity-0"
+            className="inline-flex items-center gap-2 self-start text-small font-medium text-warm-grey transition-colors duration-300 hover:text-ink disabled:pointer-events-none disabled:opacity-0 pointer-coarse:min-h-11"
           >
             <Icon name="arrow" className="h-4 w-4 rotate-180" />
             Back

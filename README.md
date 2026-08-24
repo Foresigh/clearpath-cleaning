@@ -198,15 +198,20 @@ malformed JSON (`400`), and `GET` (`405`).
 Lighthouse, run against the production build on localhost with Lighthouse's
 default simulated mobile throttling (slow 4G, 4x CPU slowdown):
 
-| Page          | Perf | A11y | Best practices | SEO |
-| ------------- | ---- | ---- | -------------- | --- |
-| `/`           | 93   | 100  | 100            | 100 |
-| `/residential`| 94   | 100  | 100            | 100 |
-| `/commercial` | 94   | 100  | 100            | 100 |
-| `/services`   | 92   | 100  | 100            | 100 |
-| `/process`    | 94   | 100  | 100            | 100 |
-| `/about`      | 96   | 100  | 100            | 100 |
-| `/contact`    | 98   | 100  | 100            | 100 |
+| Page          | Perf  | A11y | Best practices | SEO |
+| ------------- | ----- | ---- | -------------- | --- |
+| `/`           | 92–93 | 100  | 100            | 100 |
+| `/residential`| 91–94 | 100  | 100            | 100 |
+| `/commercial` | 92–94 | 100  | 100            | 100 |
+| `/services`   | 90–92 | 100  | 100            | 100 |
+| `/process`    | 94–95 | 100  | 100            | 100 |
+| `/about`      | 93–96 | 100  | 100            | 100 |
+| `/contact`    | 94–98 | 100  | 100            | 100 |
+
+Performance is given as a range because localhost runs vary by a point or two.
+**Measure on a warm cache.** The first request to a page after a build triggers
+on-demand image optimisation, which inflates LCP — a cold run scored the home
+page 75 and a warm run 92 with no code change between them.
 
 CLS is 0 on every page. The image-heavy pages sit 1–3 points lower than they did
 before real photography was added, which is the expected trade. Remaining
@@ -248,6 +253,27 @@ the dark brand ground, which fails AA for the 11px eyebrow labels. On-dark text
 must use `--color-brass-light`; on-light text must use `--color-brass-deep`.
 Plain `--color-brass` is for hairlines and icons only. This was a real audit
 failure before it was caught, so keep the split if you retune the palette.
+
+## Mobile
+
+Designed mobile-first and verified at 375 / 768 / 1280 / 1600. No page scrolls
+horizontally at any width.
+
+- **Touch targets.** Every interactive element clears the 44px comfortable
+  minimum on coarse pointers. This is done with real padding under
+  `@media (pointer: coarse)` in `globals.css`, not an expanded pseudo-element —
+  overlapping hit areas let one link steal taps from the link above it. The
+  `.link-underline` rule sets `background-origin: content-box` so that padding
+  does not drag the brass underline away from the text.
+- **Radio and checkbox rows** are wrapped in their `<label>`, so the whole
+  327×96px row is tappable rather than the 16px control.
+- **Eyebrow labels** step from 11px to 12px below 768px. The brief specifies
+  11–12px; uppercase at 0.14em tracking needs the top of that range on a phone.
+- **The header is opaque.** A translucent sticky bar let dark-section content
+  ghost through it while scrolling, which read as a rendering fault.
+- **The bottom bar** gives click-to-call top billing on mobile and collapses to
+  a single full-width call link on `/contact`, where a second "Request a Quote"
+  button would send the visitor to the page they are already on.
 
 ## Motion
 

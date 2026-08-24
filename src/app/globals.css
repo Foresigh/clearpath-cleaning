@@ -65,6 +65,14 @@
    BASE
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* Eyebrow labels sit at the small end of the brief's 11-12px range. On a phone,
+   uppercase at 0.14em tracking needs the top of that range to stay legible. */
+@media (max-width: 767px) {
+  :root {
+    --text-eyebrow: 0.75rem;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -127,6 +135,8 @@
     background-image: linear-gradient(var(--color-brass), var(--color-brass));
     background-repeat: no-repeat;
     background-position: 0 100%;
+    /* Anchored to the content box so touch padding does not drag the rule down. */
+    background-origin: content-box;
     background-size: 0% 1px;
     transition: background-size 500ms var(--ease-calm);
   }
@@ -198,5 +208,20 @@
   .media-zoom:hover img,
   .media-zoom:hover .media-zoom-target {
     transform: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOUCH TARGETS
+   Fingers are not cursors. On coarse pointers every inline link grows to the
+   44px comfortable minimum. Padding rather than an expanded pseudo-element,
+   because overlapping hit areas steal taps from the link above.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (pointer: coarse) {
+  a.link-underline,
+  footer a,
+  .touch-target {
+    padding-block: 0.8125rem;
   }
 }
