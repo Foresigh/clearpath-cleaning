@@ -24,25 +24,25 @@ export const site = {
   // ── Location & service area ───────────────────────────────────────────────
   // PLACEHOLDER metro. Swapping `city`/`region` updates copy + LocalBusiness schema.
   address: {
-    street: "1220 South Tryon Street, Suite 210", // PLACEHOLDER
-    city: "Charlotte",
-    region: "NC",
-    regionName: "North Carolina",
-    postalCode: "28203", // PLACEHOLDER
+    street: "950 West Bannock Street, Suite 400", // PLACEHOLDER
+    city: "Boise",
+    region: "ID",
+    regionName: "Idaho",
+    postalCode: "83702", // PLACEHOLDER
     country: "US",
-    latitude: 35.2185, // PLACEHOLDER
-    longitude: -80.8562, // PLACEHOLDER
+    latitude: 43.6166, // PLACEHOLDER
+    longitude: -116.2023, // PLACEHOLDER
   },
-  metro: "Charlotte metro",
+  metro: "Treasure Valley",
   serviceAreas: [
-    "Myers Park",
-    "Dilworth",
-    "Eastover",
-    "SouthPark",
-    "Ballantyne",
-    "Uptown",
-    "Davidson",
-    "Lake Norman",
+    "North End",
+    "East End",
+    "Warm Springs",
+    "Harris Ranch",
+    "Boise Highlands",
+    "Eagle",
+    "Meridian",
+    "Downtown Boise",
   ],
 
   // ── Credentials (list only what is true) ──────────────────────────────────

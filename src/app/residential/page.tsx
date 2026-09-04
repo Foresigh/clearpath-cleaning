@@ -73,21 +73,21 @@ const testimonials = [
       "Four years and I have never once had to send a note about something missed. That is the entire value.",
     name: "Marguerite L.",
     role: "Homeowner",
-    context: "Myers Park",
+    context: "North End",
   },
   {
     quote:
       "We travel constantly. I hand them the code and stop thinking about the house. There is no version of that I would give up.",
     name: "Thomas & Reed B.",
     role: "Homeowners",
-    context: "Eastover",
+    context: "Warm Springs",
   },
   {
     quote:
       "The same two people, every Thursday, for three years. My children know their names. That is not a small thing.",
     name: "Priya N.",
     role: "Homeowner",
-    context: "Dilworth",
+    context: "East End",
   },
 ];
 

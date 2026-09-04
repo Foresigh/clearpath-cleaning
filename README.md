@@ -83,7 +83,10 @@ launch (each is marked `PLACEHOLDER` in the file):
 
 - `email` (the phone number is already set to a real one)
 - `address` (including `latitude` / `longitude` for the map and schema)
-- `metro`, `serviceAreas` — currently the Charlotte, NC metro
+- `metro`, `serviceAreas` — set to the Treasure Valley (Boise, ID), matching the
+  `(208)` phone. Confirm the city if the business operates from another Idaho
+  market — `208` covers the whole state, and changing `address` + `serviceAreas`
+  here updates every page, the schema, and the metadata.
 - `yearsInBusiness`, `founded`, `credentials`
 - `pricing.residentialFrom`, `pricing.commercialFrom`
 - `rating` — **must** reflect real reviews. Fabricated `aggregateRating`

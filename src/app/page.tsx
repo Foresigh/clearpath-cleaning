@@ -52,14 +52,14 @@ const testimonials = [
       "Four years and I have never once had to send a note about something missed. That is the entire value.",
     name: "Marguerite L.",
     role: "Homeowner",
-    context: "Myers Park",
+    context: "North End",
   },
   {
     quote:
       "Our tenants notice the building before they notice the lease. ClearPath is why the building shows well.",
     name: "David O.",
     role: "Property Manager",
-    context: "Class A office, Uptown",
+    context: "Class A office, Downtown Boise",
   },
   {
     quote:

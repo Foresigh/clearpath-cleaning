@@ -94,7 +94,7 @@ const testimonials = [
       "Our tenants notice the building before they notice the lease. ClearPath is why the building shows well.",
     name: "David O.",
     role: "Property Manager",
-    context: "Class A office, Uptown",
+    context: "Class A office, Downtown Boise",
   },
   {
     quote:
