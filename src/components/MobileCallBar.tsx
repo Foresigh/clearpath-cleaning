@@ -16,7 +16,7 @@ export function MobileCallBar() {
   const onQuotePage = pathname === "/contact";
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-brand-deep/40 bg-brand text-ground lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-ink bg-accent text-white lg:hidden">
       <a
         href={site.phoneHref}
         className="flex flex-1 items-center justify-center gap-2 py-4 text-small font-medium"
@@ -26,9 +26,9 @@ export function MobileCallBar() {
       {!onQuotePage && (
         <Link
           href="/contact"
-          className="flex flex-1 items-center justify-center gap-2 border-l border-ground/20 py-4 text-small font-medium"
+          className="flex flex-1 items-center justify-center gap-2 border-l border-white/30 py-4 text-small font-medium"
         >
-          Request a Quote
+          Request an Estimate
         </Link>
       )}
     </div>

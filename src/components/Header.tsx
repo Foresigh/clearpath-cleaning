@@ -11,7 +11,6 @@ import { Wordmark } from "./Wordmark";
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -19,14 +18,6 @@ export function Header() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  // Hairline appears only once the page has moved.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Escape closes the panel and returns focus to the toggle.
   useEffect(() => {
@@ -46,33 +37,28 @@ export function Header() {
   }, [open]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 bg-ground transition-colors duration-500",
-        scrolled ? "border-b border-warm-rule" : "border-b border-transparent",
-      )}
-    >
-      <div className="flex items-center justify-between gap-6 px-(--spacing-gutter) py-5">
+    <header className="sticky top-0 z-50 border-b border-ink bg-ground">
+      <div className="flex min-h-[4.5rem] items-center justify-between gap-6 px-(--spacing-gutter) py-3">
         <Link
           href="/"
           aria-label={`${site.name} — home`}
           className="shrink-0 pointer-coarse:-my-2 pointer-coarse:py-2"
         >
-          <Wordmark className="text-[1.25rem] md:text-[1.4rem]" />
+          <Wordmark descriptor className="text-[1.125rem] md:text-[1.25rem]" />
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-9">
+          <ul className="flex items-center gap-6 font-mono text-[0.875rem] xl:gap-8">
             {primaryNav.map((item) => {
-              const active = pathname === item.href;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "link-underline text-small",
-                      active ? "text-ink" : "text-warm-grey hover:text-ink",
+                      "link-underline",
+                      active ? "text-accent" : "text-ink hover:text-accent",
                     )}
                   >
                     {item.label}
@@ -86,15 +72,15 @@ export function Header() {
         <div className="flex items-center gap-3">
           <a
             href={site.phoneHref}
-            className="hidden text-small text-warm-grey transition-colors duration-300 hover:text-ink sm:inline-block"
+            className="hidden font-mono text-[0.875rem] text-ink transition-colors duration-300 hover:text-accent sm:inline-block lg:hidden 2xl:inline-block"
           >
             {site.phone}
           </a>
           <Link
             href="/contact"
-            className="hidden bg-brand px-5 py-2.5 text-small font-medium text-ground transition-colors duration-500 hover:bg-brand-deep sm:inline-flex"
+            className="hidden bg-accent px-5 py-3 text-small font-medium text-white transition-colors duration-300 hover:bg-accent-deep sm:inline-flex"
           >
-            Request a Quote
+            Request an Estimate
           </Link>
 
           <button
@@ -103,19 +89,19 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
+            className="flex h-[2.875rem] w-[2.875rem] items-center justify-center border border-ink lg:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <span aria-hidden="true" className="relative block h-3 w-6">
+            <span aria-hidden="true" className="relative block h-3 w-[1.125rem]">
               <span
                 className={cn(
-                  "absolute left-0 block h-px w-6 bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  "absolute left-0 block h-[1.5px] w-[1.125rem] bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
                   open ? "top-1.5 rotate-45" : "top-0",
                 )}
               />
               <span
                 className={cn(
-                  "absolute left-0 block h-px w-6 bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  "absolute left-0 block h-[1.5px] w-[1.125rem] bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
                   open ? "top-1.5 -rotate-45" : "top-3",
                 )}
               />
@@ -129,17 +115,20 @@ export function Header() {
         id="mobile-nav"
         ref={panelRef}
         hidden={!open}
-        className="border-t border-warm-rule bg-ground px-(--spacing-gutter) pb-10 pt-8 lg:hidden"
+        className="border-t border-ink bg-ground px-(--spacing-gutter) pb-10 pt-6 lg:hidden"
       >
         <nav aria-label="Mobile">
           <ul className="flex flex-col gap-1">
-            {primaryNav.map((item) => (
+            {primaryNav.map((item, i) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="block border-b border-warm-rule py-4 font-display text-display-s text-ink"
+                  className="flex items-baseline justify-between border-b border-warm-rule py-4 font-display text-display-s text-ink"
                 >
                   {item.label}
+                  <span aria-hidden="true" className="font-mono text-eyebrow text-accent">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -148,13 +137,13 @@ export function Header() {
         <div className="mt-8 flex flex-col gap-3">
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center bg-brand px-6 py-4 text-small font-medium text-ground"
+            className="inline-flex items-center justify-center bg-accent px-6 py-4 text-small font-medium text-white"
           >
-            Request a Quote
+            Request an Estimate
           </Link>
           <a
             href={site.phoneHref}
-            className="inline-flex items-center justify-center border border-ink/25 px-6 py-4 text-small font-medium text-ink"
+            className="inline-flex items-center justify-center border border-ink px-6 py-4 font-mono text-small text-ink"
           >
             Call {site.phone}
           </a>

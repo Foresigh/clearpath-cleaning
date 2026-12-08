@@ -7,50 +7,54 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ── Palette ────────────────────────────────────────────────────────────
+  /* ── Palette — "Plan": drafting-paper grey, ink linework, one cobalt. ─────
      Contrast ratios noted against the ground; all body text clears WCAG AA. */
-  --color-ground: #f7f5f1;        /* warm off-white — never pure white       */
-  --color-ground-deep: #efebe4;   /* recessed panels, form fields            */
-  --color-ink: #14181c;           /* deep charcoal — never pure black 16.9:1 */
-  --color-brand: #1f3d38;         /* deep muted green-teal, dark bands       */
-  --color-brand-deep: #162c28;    /* footer, pressed states                  */
-  --color-brass: #b08d57;         /* brushed brass — rules, on-dark accents  */
-  --color-brass-deep: #8a6a38;    /* brass for TEXT + focus rings — 4.6:1    */
-  --color-brass-light: #c9a66b;   /* brass for TEXT on the dark brand — 5.1:1 */
-  --color-warm-grey: #6b635a;     /* secondary text — 5.4:1                  */
-  --color-warm-rule: #ddd8ce;     /* hairline dividers, non-text             */
-  --color-on-dark: #eae6df;       /* body copy inside dark bands — 10.2:1    */
-  --color-on-dark-muted: #c9c4ba; /* secondary copy on dark — 6.8:1          */
+  --color-ground: #edf0f3;        /* drafting-paper grey                     */
+  --color-ground-deep: #f6f7f9;   /* sheet panels, form fields               */
+  --color-ink: #12161c;           /* linework and text — 15.9:1              */
+  --color-ink-soft: #2e3540;      /* reading text beside headings — 10.8:1   */
+  --color-brand: #12161c;         /* dark bands                              */
+  --color-brand-deep: #0e1116;    /* footer                                  */
+  --color-accent: #2348c9;        /* cobalt — rules, fills, CTAs; 6.5:1 text */
+  --color-accent-deep: #1b3aa6;   /* hover/pressed, text on sheets — 8.4:1   */
+  --color-accent-light: #8fa8ff;  /* cobalt text on the dark bands — 8.0:1   */
+  --color-warm-grey: #4a5361;     /* secondary text — 6.8:1                  */
+  --color-warm-rule: #c9d0d8;     /* hairline dividers, non-text             */
+  --color-on-dark: #e7ebf0;       /* body copy inside dark bands — 15.2:1    */
+  --color-on-dark-muted: #c8d2e6; /* secondary on ink 11.9:1, on cobalt 4.9:1 */
+  --color-on-accent: #dbe3ff;     /* secondary text on the cobalt band — 5.8:1 */
 
   /* ── Type ───────────────────────────────────────────────────────────────
-     Two families. Never a third, never a script. */
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+     IBM Plex: condensed for headings, sans for reading, mono for labels. */
+  --font-display: var(--font-plex-condensed), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  /* Display scale — tight tracking, generous leading, per the direction. */
-  --text-display-xl: clamp(2.75rem, 6.2vw, 5.25rem);
-  --text-display-xl--line-height: 1.04;
-  --text-display-xl--letter-spacing: -0.028em;
+  /* Display scale — condensed, tight, set like drawing titles. */
+  --text-display-xl: clamp(2.875rem, 6.6vw, 6rem);
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.02em;
   --text-display-l: clamp(2.25rem, 4.4vw, 3.75rem);
-  --text-display-l--line-height: 1.08;
-  --text-display-l--letter-spacing: -0.022em;
+  --text-display-l--line-height: 1.02;
+  --text-display-l--letter-spacing: -0.015em;
   --text-display-m: clamp(1.75rem, 3vw, 2.5rem);
-  --text-display-m--line-height: 1.14;
-  --text-display-m--letter-spacing: -0.02em;
-  --text-display-s: clamp(1.375rem, 2vw, 1.75rem);
-  --text-display-s--line-height: 1.2;
-  --text-display-s--letter-spacing: -0.018em;
+  --text-display-m--line-height: 1.08;
+  --text-display-m--letter-spacing: -0.012em;
+  --text-display-s: clamp(1.375rem, 2vw, 1.625rem);
+  --text-display-s--line-height: 1.15;
+  --text-display-s--letter-spacing: -0.005em;
 
   /* Body scale — 17px base rising to 18px on wide screens. */
-  --text-lede: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-lede: clamp(1.125rem, 1.3vw, 1.25rem);
   --text-lede--line-height: 1.55;
   --text-body: clamp(1.0625rem, 0.42vw + 0.96rem, 1.125rem);
-  --text-body--line-height: 1.65;
+  --text-body--line-height: 1.6;
   --text-small: 0.9375rem;
-  --text-small--line-height: 1.6;
-  --text-eyebrow: 0.6875rem;
-  --text-eyebrow--line-height: 1.2;
-  --text-eyebrow--letter-spacing: 0.14em;
+  --text-small--line-height: 1.55;
+  /* Labels are drawing annotations: mono, sentence case, no tracking. */
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.35;
+  --text-eyebrow--letter-spacing: 0;
 
   /* ── Motion — slow, understated, one curve throughout. ─────────────────── */
   --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
@@ -64,14 +68,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    BASE
    ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Eyebrow labels sit at the small end of the brief's 11-12px range. On a phone,
-   uppercase at 0.14em tracking needs the top of that range to stay legible. */
-@media (max-width: 767px) {
-  :root {
-    --text-eyebrow: 0.75rem;
-  }
-}
 
 @layer base {
   html {
@@ -91,22 +87,27 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
     text-wrap: balance;
   }
 
   p { text-wrap: pretty; }
 
-  /* Visible focus ring in brass, everywhere, always. */
+  /* Visible focus ring in cobalt, everywhere, always. */
   :focus-visible {
-    outline: 2px solid var(--color-brass-deep);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* On the dark and cobalt bands the ring switches to the light cobalt. */
+  .bg-brand :focus-visible,
+  .bg-brand-deep :focus-visible,
+  .bg-accent :focus-visible {
+    outline-color: var(--color-accent-light);
   }
 
   ::selection {
-    background-color: var(--color-brand);
-    color: var(--color-ground);
+    background-color: var(--color-accent);
+    color: #fff;
   }
 
   /* Skip link — visible the moment it takes focus. */
@@ -130,9 +131,14 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
-  /* Animated brass underline on inline links. */
+  /* Every eyebrow-sized label is a drawing annotation, so it is always mono. */
+  .text-eyebrow {
+    font-family: var(--font-mono);
+  }
+
+  /* Animated accent underline on inline links. */
   .link-underline {
-    background-image: linear-gradient(var(--color-brass), var(--color-brass));
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
     background-repeat: no-repeat;
     background-position: 0 100%;
     /* Anchored to the content box so touch padding does not drag the rule down. */
@@ -157,18 +163,14 @@
 
   /* ── Photo grade ────────────────────────────────────────────────────────
      Stock photography arrives from many photographers with many white
-     balances. One grade pulls it into a single warm system, which is what
-     makes imagery read as commissioned rather than sourced. Tune it here and
-     every photo on the site follows. */
+     balances. One light, neutral grade evens them out so they sit with the
+     cool drafting palette instead of fighting it. Tune it here and every
+     photo on the site follows. */
   .photo-grade {
-    filter: saturate(0.78) contrast(1.03) brightness(1.02) sepia(0.14);
+    filter: saturate(0.88) contrast(1.02);
   }
   .photo-wash {
-    background: linear-gradient(
-      190deg,
-      color-mix(in oklab, var(--color-brass) 10%, transparent) 0%,
-      color-mix(in oklab, var(--color-brand) 12%, transparent) 100%
-    );
+    background: color-mix(in oklab, var(--color-accent) 5%, transparent);
     mix-blend-mode: multiply;
     pointer-events: none;
   }
@@ -179,12 +181,12 @@
     background-color: var(--color-ground-deep);
     background-image:
       linear-gradient(140deg, color-mix(in oklab, var(--color-brand) 22%, transparent) 0%, transparent 58%),
-      linear-gradient(30deg, color-mix(in oklab, var(--color-brass) 20%, transparent) 0%, transparent 52%);
+      linear-gradient(30deg, color-mix(in oklab, var(--color-accent) 20%, transparent) 0%, transparent 52%);
   }
   .photo-placeholder-dark {
     background-color: var(--color-brand-deep);
     background-image:
-      linear-gradient(140deg, color-mix(in oklab, var(--color-brass) 26%, transparent) 0%, transparent 60%),
+      linear-gradient(140deg, color-mix(in oklab, var(--color-accent) 26%, transparent) 0%, transparent 60%),
       linear-gradient(200deg, color-mix(in oklab, var(--color-ground) 12%, transparent) 0%, transparent 55%);
   }
 }

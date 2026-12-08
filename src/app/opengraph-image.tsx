@@ -12,10 +12,10 @@ export const alt = `${site.name} — ${site.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const GROUND = "#f7f5f1";
-const INK = "#14181c";
-const BRASS = "#b08d57";
-const WARM_GREY = "#6b635a";
+const GROUND = "#edf0f3";
+const INK = "#12161c";
+const COBALT = "#2348c9";
+const GREY = "#4a5361";
 
 export default async function OpengraphImage() {
   return new ImageResponse(
@@ -29,14 +29,18 @@ export default async function OpengraphImage() {
           justifyContent: "space-between",
           background: GROUND,
           padding: 80,
-          fontFamily: "Georgia, serif",
+          fontFamily: "system-ui, sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <svg width="44" height="30" viewBox="0 0 24 16" fill="none">
-            <path d="M1 15h6.5V8.5H15V2h8" stroke={BRASS} strokeWidth="1.6" strokeLinecap="square" />
+          <svg width="52" height="52" viewBox="0 0 34 34" fill="none" strokeWidth="2">
+            <path d="M3 31V3h28v28H17" stroke={INK} />
+            <path d="M17 31a14 14 0 0 1 14-14" stroke={COBALT} strokeDasharray="3 3" />
+            <path d="M17 31V17h14" stroke={COBALT} />
           </svg>
-          <span style={{ fontSize: 38, color: INK, letterSpacing: "-0.02em" }}>ClearPath</span>
+          <span style={{ fontSize: 34, color: INK, letterSpacing: "0.04em", fontWeight: 700 }}>
+            CLEAR PATH
+          </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -46,26 +50,27 @@ export default async function OpengraphImage() {
               lineHeight: 1.05,
               color: INK,
               letterSpacing: "-0.03em",
+              fontWeight: 700,
               maxWidth: 900,
             }}
           >
-            A standard you stop having to check.
+            Your Space. Our Responsibility.
           </span>
-          <div style={{ display: "flex", width: 120, height: 2, background: BRASS, marginTop: 44 }} />
+          <div style={{ display: "flex", width: 120, height: 2, background: COBALT, marginTop: 44 }} />
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <span
             style={{
               fontSize: 26,
-              color: WARM_GREY,
-              fontFamily: "system-ui, sans-serif",
+              color: GREY,
+              fontFamily: "monospace",
               letterSpacing: "0.02em",
             }}
           >
-            Commercial &amp; residential cleaning · {site.address.city}, {site.address.region}
+            Commercial &amp; residential cleaning · {site.metro}, {site.region}
           </span>
-          <span style={{ fontSize: 26, color: WARM_GREY, fontFamily: "system-ui, sans-serif" }}>
+          <span style={{ fontSize: 26, color: GREY, fontFamily: "system-ui, sans-serif" }}>
             {site.domain}
           </span>
         </div>

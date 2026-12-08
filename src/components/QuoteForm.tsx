@@ -37,7 +37,7 @@ export function QuoteForm() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>({
     services: [],
-    propertyType: audience === "commercial" ? "office" : audience === "residential" ? "home" : undefined,
+    propertyType: audience === "commercial" ? "corporate-office" : audience === "residential" ? "home" : undefined,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -151,7 +151,7 @@ export function QuoteForm() {
         </div>
         <div
           role="progressbar"
-          aria-label="Quote request progress"
+          aria-label="Estimate request progress"
           aria-valuemin={1}
           aria-valuemax={STEPS.length}
           aria-valuenow={step + 1}
@@ -159,7 +159,7 @@ export function QuoteForm() {
           className="mt-3 h-px w-full bg-warm-rule"
         >
           <div
-            className="h-px bg-brass transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            className="h-px bg-accent transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -188,7 +188,7 @@ export function QuoteForm() {
           <ChoiceStep
             legendRef={headingRef}
             question="What kind of property is it?"
-            help="This decides who reviews your request."
+            help="Choose the closest match."
             name="propertyType"
             options={propertyTypes}
             value={draft.propertyType}
@@ -201,7 +201,7 @@ export function QuoteForm() {
           <ChoiceStep
             legendRef={headingRef}
             question="Roughly how large is it?"
-            help="An estimate is fine. We confirm at the walkthrough."
+            help="An estimate is fine. We confirm it during the property assessment."
             name="size"
             options={sizeRanges}
             value={draft.size}
@@ -214,7 +214,7 @@ export function QuoteForm() {
           <ChoiceStep
             legendRef={headingRef}
             question="How often should we come?"
-            help="Most clients start weekly and adjust after a month."
+            help="Choose the closest option. Your proposal will set out the schedule."
             name="frequency"
             options={frequencies}
             value={draft.frequency}
@@ -254,7 +254,7 @@ export function QuoteForm() {
                       value={option.value}
                       checked={checked}
                       onChange={() => toggleService(option.value)}
-                      className="h-4 w-4 shrink-0 accent-[#1f3d38]"
+                      className="h-4 w-4 shrink-0 accent-accent"
                     />
                     <span className="text-body">{option.label}</span>
                   </label>
@@ -271,10 +271,10 @@ export function QuoteForm() {
               tabIndex={-1}
               className="font-display text-display-m outline-none"
             >
-              Where should we send the scope?
+              Where should we send your proposal?
             </legend>
             <p className="mt-4 text-body text-warm-grey">
-              We reply within one business day with a walkthrough time.
+              We will be in touch to arrange a property assessment.
             </p>
 
             <div className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -324,13 +324,13 @@ export function QuoteForm() {
                   rows={4}
                   value={draft.notes ?? ""}
                   onChange={(e) => set("notes", e.target.value)}
-                  className="mt-2 w-full border border-warm-rule bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300 focus:border-brass-deep"
+                  className="mt-2 w-full border border-warm-rule bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300 focus:border-accent-deep"
                 />
               </div>
             </div>
 
             {serverError && (
-              <p role="alert" className="mt-8 border-l-2 border-brass-deep pl-4 text-small text-ink">
+              <p role="alert" className="mt-8 border-l-2 border-accent-deep pl-4 text-small text-ink">
                 {serverError} You can always reach us at{" "}
                 <a href={site.phoneHref} className="link-underline font-medium">
                   {site.phone}
@@ -418,7 +418,7 @@ function ChoiceStep({
                 value={option.value}
                 checked={checked}
                 onChange={() => onChange(option.value)}
-                className="mt-1 h-4 w-4 shrink-0 accent-[#1f3d38]"
+                className="mt-1 h-4 w-4 shrink-0 accent-accent"
               />
               <span>
                 <span className="block text-body">{option.label}</span>
@@ -470,7 +470,7 @@ function TextField({
         onChange={(e) => onChange(e.target.value)}
         className={cn(
           "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
-          error ? "border-brass-deep" : "border-warm-rule focus:border-brass-deep",
+          error ? "border-accent-deep" : "border-warm-rule focus:border-accent-deep",
         )}
       />
       {error && <FieldError id={errorId}>{error}</FieldError>}
@@ -481,7 +481,7 @@ function TextField({
 function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <p id={id} role="alert" className="mt-2 text-small text-ink">
-      <span aria-hidden="true" className="mr-2 text-brass-deep">
+      <span aria-hidden="true" className="mr-2 text-accent-deep">
         —
       </span>
       {children}
@@ -491,14 +491,14 @@ function FieldError({ id, children }: { id: string; children: React.ReactNode })
 
 function SentPanel({ name }: { name?: string }) {
   return (
-    <div className="border-t border-brass pt-10">
+    <div className="border-t border-accent pt-10">
       <p className="text-eyebrow uppercase text-warm-grey">Request received</p>
       <h2 className="mt-6 font-display text-display-m">
         Thank you{name ? `, ${name.split(" ")[0]}` : ""}. It is with us.
       </h2>
       <p className="mt-6 max-w-[52ch] text-body text-warm-grey">
-        A scheduler will reply within one business day with a walkthrough time and a written scope.
-        If it is urgent, call{" "}
+        We will be in touch to arrange a property assessment and prepare your customized,
+        no-obligation service proposal. If it is urgent, call{" "}
         <a href={site.phoneHref} className="link-underline font-medium text-ink">
           {site.phone}
         </a>

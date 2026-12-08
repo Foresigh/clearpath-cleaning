@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { residential } from "@/config/copy";
 import { Icon, type IconName } from "./Icons";
 import { StaggerItem } from "./Motion";
 import { PhotoSlot } from "./ui";
@@ -23,7 +24,7 @@ const paths: {
     icon: "home",
     label: "For your home",
     heading: "Residential",
-    body: "Recurring housekeeping, deep cleans, and turnovers for homes that are lived in and looked after.",
+    body: residential.paragraphs[0],
     photo:
       "An empty room in a home, pale walls and oak floors, daylight from a window looking onto trees.",
     src: "/photography/split-residential.jpg",
@@ -34,7 +35,7 @@ const paths: {
     icon: "building",
     label: "For your business",
     heading: "Commercial",
-    body: "Nightly janitorial, floor care, and compliance-ready service for offices, medical suites, and boutique retail.",
+    body: "Routine janitorial, specialized cleaning and complete facility supply management for offices, retail, churches, fitness centers, apartment communities and more.",
     photo:
       "A reception desk in fluted walnut against a plaster wall, a linear pendant above it and a potted tree beside it.",
     src: "/photography/split-commercial.jpg",
@@ -52,7 +53,7 @@ export function SplitPath() {
             className="media-zoom group flex h-full flex-col bg-ground p-8 transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-ground-deep md:p-12"
           >
             <div className="flex items-center gap-3">
-              <Icon name={path.icon} className="h-5 w-5 text-brass-deep" />
+              <Icon name={path.icon} className="h-5 w-5 text-accent-deep" />
               <span className="text-eyebrow font-medium uppercase text-warm-grey">
                 {path.label}
               </span>
@@ -64,11 +65,11 @@ export function SplitPath() {
 
             <span className="mt-8 inline-flex items-center gap-2 text-small font-medium text-ink">
               <span className="link-underline group-hover:[background-size:100%_1px]">
-                See how it works
+                Learn more
               </span>
               <Icon
                 name="arrow"
-                className="h-4 w-4 text-brass-deep transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
+                className="h-4 w-4 text-accent-deep transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
               />
             </span>
 

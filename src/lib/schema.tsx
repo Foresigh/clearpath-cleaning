@@ -2,8 +2,9 @@ import { site } from "@/config/site";
 
 /**
  * Structured data. Google reads these to build the local pack entry and the
- * service rich results. Keep `aggregateRating` in sync with real reviews —
- * fabricated ratings are a manual-action risk.
+ * service rich results. Only facts the client has supplied are published here:
+ * no address, opening hours, founding date or review rating until they are
+ * confirmed. Never add an `aggregateRating` that does not reflect real reviews.
  */
 
 const BUSINESS_ID = `${site.url}/#business`;
@@ -14,46 +15,21 @@ export function localBusinessSchema() {
     "@type": "CleaningService",
     "@id": BUSINESS_ID,
     name: site.name,
-    legalName: site.legalName,
+    alternateName: site.shortName,
     url: site.url,
     telephone: site.phone,
     email: site.email,
-    description: `Commercial and residential cleaning for the ${site.metro}. Vetted crews, consistent teams, and a documented quality check on every visit.`,
+    description: `Professional commercial and residential cleaning and facility care for businesses, property managers and homeowners throughout the ${site.metro}.`,
     slogan: site.tagline,
-    foundingDate: String(site.founded),
-    priceRange: "$$$",
     image: `${site.url}/opengraph-image`,
     logo: `${site.url}/opengraph-image`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      postalCode: site.address.postalCode,
-      addressCountry: site.address.country,
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: site.address.latitude,
-      longitude: site.address.longitude,
-    },
-    areaServed: site.serviceAreas.map((area) => ({
-      "@type": "Place",
-      name: `${area}, ${site.address.region}`,
-    })),
-    openingHoursSpecification: site.openingHoursSpec.map((spec) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: spec.days,
-      opens: spec.opens,
-      closes: spec.closes,
-    })),
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: site.rating.value,
-      reviewCount: site.rating.count,
-      bestRating: 5,
-    },
-    sameAs: [site.social.instagram, site.social.linkedin],
+    areaServed: [
+      ...site.serviceAreas.map((area) => ({
+        "@type": "City",
+        name: `${area}, ${site.region}`,
+      })),
+      { "@type": "Place", name: `${site.metro}, ${site.regionName}` },
+    ],
   };
 }
 
@@ -76,10 +52,7 @@ export function serviceSchema({
     serviceType,
     url: `${site.url}${url}`,
     provider: { "@id": BUSINESS_ID },
-    areaServed: {
-      "@type": "City",
-      name: `${site.address.city}, ${site.address.region}`,
-    },
+    areaServed: { "@type": "Place", name: `${site.metro}, ${site.regionName}` },
   };
 }
 

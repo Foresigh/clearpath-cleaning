@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +20,7 @@ export function Section({
 }: {
   children: ReactNode;
   className?: string;
-  tone?: "light" | "recessed" | "dark" | "brand-deep";
+  tone?: "light" | "recessed" | "dark" | "brand-deep" | "accent";
   rule?: boolean;
   id?: string;
   as?: "section" | "div" | "footer" | "header";
@@ -32,6 +32,7 @@ export function Section({
     recessed: "bg-ground-deep text-ink",
     dark: "bg-brand text-on-dark",
     "brand-deep": "bg-brand-deep text-on-dark",
+    accent: "bg-accent text-white",
   } as const;
 
   return (
@@ -40,7 +41,7 @@ export function Section({
       aria-labelledby={labelledBy}
       className={cn(
         tones[tone],
-        rule && "border-t border-warm-rule",
+        rule && "border-t border-ink",
         "py-(--spacing-section)",
         className,
       )}
@@ -60,7 +61,8 @@ export function Grid({ children, className }: { children: ReactNode; className?:
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   EYEBROW — uppercase, 11px, 0.14em tracking, warm grey. Optionally numbered.
+   EYEBROW — a drawing annotation: mono, 13px, cobalt, sentence case.
+   Numbered eyebrows read "02 — Commercial cleaning services".
    ───────────────────────────────────────────────────────────────────────────── */
 
 export function Eyebrow({
@@ -72,35 +74,28 @@ export function Eyebrow({
 }: {
   children: ReactNode;
   number?: string;
-  tone?: "light" | "dark";
+  tone?: "light" | "dark" | "accent";
   className?: string;
   id?: string;
 }) {
+  const tones = { light: "text-accent", dark: "text-accent-light", accent: "text-on-accent" } as const;
   return (
     <p
       id={id}
       className={cn(
-        "flex items-center gap-3 text-eyebrow font-medium uppercase",
-        tone === "dark" ? "text-on-dark-muted" : "text-warm-grey",
+        "font-mono text-eyebrow",
+        tones[tone],
         className,
       )}
     >
-      {number && (
-        <>
-          <span className={tone === "dark" ? "text-brass-light" : "text-brass-deep"}>{number}</span>
-          <span
-            aria-hidden="true"
-            className={cn("h-px w-8", tone === "dark" ? "bg-brass/60" : "bg-warm-rule")}
-          />
-        </>
-      )}
+      {number && <>{number} — </>}
       {children}
     </p>
   );
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   BUTTON — three weights. No gradients, no full-brass fills.
+   BUTTON — flat, square, one cobalt fill. No gradients, no shadows.
    ───────────────────────────────────────────────────────────────────────────── */
 
 type ButtonProps = {
@@ -126,10 +121,10 @@ const buttonSizes = {
 } as const;
 
 const buttonVariants = {
-  primary: "bg-brand text-ground hover:bg-brand-deep",
-  secondary: "border border-ink/25 text-ink hover:border-brass hover:bg-ink/[0.03]",
-  ghost: "text-ink hover:text-brass-deep px-0",
-  "on-dark": "bg-ground text-brand hover:bg-on-dark",
+  primary: "bg-accent text-white hover:bg-accent-deep",
+  secondary: "border border-ink text-ink hover:bg-ink hover:text-white",
+  ghost: "text-ink hover:text-accent-deep px-0",
+  "on-dark": "bg-white text-ink hover:bg-on-dark",
 } as const;
 
 export function Button({
@@ -169,7 +164,7 @@ export function Button({
   );
 }
 
-/** Text link with the animated brass underline. */
+/** Text link with the animated accent underline. */
 export function TextLink({
   href,
   children,
@@ -220,7 +215,7 @@ export function Card({
         "flex flex-col p-7 md:p-9",
         tone === "dark"
           ? "border border-on-dark/15 bg-brand-deep"
-          : "border border-warm-rule bg-ground",
+          : "border border-ink bg-ground-deep",
         className,
       )}
     >
@@ -234,10 +229,10 @@ export function Rule({
   tone = "light",
   className,
 }: {
-  tone?: "light" | "dark" | "brass";
+  tone?: "light" | "dark" | "accent";
   className?: string;
 }) {
-  const tones = { light: "bg-warm-rule", dark: "bg-on-dark/20", brass: "bg-brass/70" } as const;
+  const tones = { light: "bg-warm-rule", dark: "bg-on-dark/20", accent: "bg-accent/70" } as const;
   return <div aria-hidden="true" className={cn("h-px w-full", tones[tone], className)} />;
 }
 
@@ -345,5 +340,29 @@ export function Prose({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Sets each sentence of a short line ("Your Space. Our Responsibility.") on
+ * its own line. The space is kept before each break so the text still reads
+ * as two sentences to screen readers, search engines and copy-paste.
+ */
+export function Lines({ text }: { text: string }) {
+  const parts = text.split(/(?<=\.)\s+/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={part}>
+          {i > 0 && (
+            <>
+              {" "}
+              <br />
+            </>
+          )}
+          {part}
+        </Fragment>
+      ))}
+    </>
   );
 }

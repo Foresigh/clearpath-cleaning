@@ -1,20 +1,22 @@
-# ClearPath Cleaning — Website
+# Clear Path Commercial & Residential Cleaning — Website
 
-> **This is a demonstration build.** ClearPath Cleaning is a fictional business.
-> The address, testimonials, team members, credentials, insurance figures and
-> the `4.9 / 212` review rating in this repository are all invented placeholder
-> content used to build and evaluate the site. **None of it describes a real
-> company, and none of it should be published as fact.**
->
-> The telephone number in `src/config/site.ts` is a **real, dialable number**,
-> not a placeholder — treat it as live contact detail.
-> Every placeholder is centralised in `src/config/site.ts` and listed in the
-> pre-launch checklist at the bottom of this file.
+> *Beyond Cleaning. Complete Care for Your Space.*
 
-A production-ready marketing site for a premium commercial and residential cleaning company.
+Marketing site, careers portal and admin dashboard for Clear Path Commercial &
+Residential Cleaning, serving the Treasure Valley (Boise, Meridian, Eagle, Star,
+Nampa, Caldwell and Kuna).
 
-**Stack chosen:** Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion (scroll reveal only).
-The static-HTML alternative was not used.
+All public copy comes from the client and lives in `src/config/copy.ts`.
+Earlier placeholder content — testimonials, the review rating, team members,
+founding year, published prices, insurance figures and credential claims — has
+been removed. Do not add facts the client has not supplied.
+
+The telephone number in `src/config/site.ts` is a **real, dialable number**. The
+email address and domain are still **placeholders** (marked `PLACEHOLDER`).
+
+**Stack:** Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion
+(scroll reveal only), with PostgreSQL via `pg` for careers, applications and
+estimate requests. Built to deploy on **Railway** with a Railway Postgres database.
 
 ---
 
@@ -22,11 +24,17 @@ The static-HTML alternative was not used.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-npm start        # serve the production build
+cp .env.example .env.local   # then fill in DATABASE_URL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
+npm run db:migrate           # create the tables (idempotent — safe to re-run)
+npm run dev                  # http://localhost:3000
+npm run build                # production build (no database needed)
+npm start                    # serve the production build
 npm run typecheck
 ```
+
+The marketing pages work without a database. Careers listings, applications,
+estimate storage and `/admin` need `DATABASE_URL`. In development without a
+database, `/api/quote` logs the request to the console instead of storing it.
 
 > **Windows note.** This project sits in a directory containing an `&`
 > (`ClearPathCommercial&residentialCleaningServices`), which breaks npm's
@@ -37,6 +45,7 @@ npm run typecheck
 > node node_modules/next/dist/bin/next build
 > node node_modules/next/dist/bin/next start -p 3000
 > node node_modules/typescript/bin/tsc --noEmit
+> node scripts/migrate.mjs
 > ```
 >
 > Renaming the folder to drop the `&` makes the normal npm scripts work.
@@ -45,18 +54,29 @@ npm run typecheck
 
 ## Pages
 
-| Route          | Purpose                                                             |
-| -------------- | ------------------------------------------------------------------- |
-| `/`            | Split-path hero, positioning, services, process teaser, proof, price |
-| `/residential` | Tiers, what's included, before/after, homeowner proof                |
-| `/commercial`  | Industries, compliance and insurance, staffing and vetting           |
-| `/services`    | Six services in detail, each with its own anchor and `Service` schema |
-| `/process`     | The five-step editorial walkthrough, plus the guarantee              |
-| `/about`       | Founder story, values, team, service area                            |
-| `/contact`     | The multi-step quote form — the conversion page                      |
+| Route                  | Purpose                                                                |
+| ---------------------- | ---------------------------------------------------------------------- |
+| `/`                    | "Your Space. Our Responsibility." hero, split path, services, supply management teaser, process, service areas |
+| `/commercial`          | Property types, Routine Janitorial (`#janitorial`), Specialized Cleaning (`#specialized`), Complete Facility Supply Management (`#supply`) |
+| `/residential`         | Residential cleaning services                                          |
+| `/clear-path-standard` | The Clear Path Standard — six core commitments                         |
+| `/process`             | Our Process — five steps                                               |
+| `/about`               | About Clear Path, mission, service areas                               |
+| `/service-areas`       | Boise, Meridian, Eagle, Star, Nampa, Caldwell, Kuna                    |
+| `/contact`             | Request a Complimentary Estimate (multi-step form) + Contact Us        |
+| `/careers`             | Careers intro + open positions from the database                       |
+| `/careers/[slug]`      | Job detail + application form                                          |
+| `/careers/apply`       | General application (`?job=<slug>` preselects an open job)             |
+| `/admin/*`             | Password-protected dashboard (see below)                               |
 
-`/api/quote` receives the form. `/sitemap.xml`, `/robots.txt`, and
-`/opengraph-image` are generated at build time.
+`/services` permanently redirects to `/commercial`. Marketing pages live in the
+`src/app/(site)` route group, which supplies the header, footer and mobile call
+bar; `/admin` has its own layout. URLs are unaffected by the group.
+
+API routes: `/api/quote` (estimate requests), `/api/applications` (careers),
+`/api/admin/resumes/[id]` and `/api/admin/applications/export` (admin only).
+`/sitemap.xml` (includes open jobs, generated per request), `/robots.txt`
+(disallows `/api/` and `/admin`) and `/opengraph-image` are generated by Next.
 
 ### The split-path decision
 
@@ -71,33 +91,22 @@ property type accordingly, so the audience split survives into the funnel.
 
 ## Where to change things
 
-### 1. Business details — `src/config/site.ts`
+### 1. Business details and copy — `src/config/site.ts`, `src/config/copy.ts`
 
-Everything the brief left in `[BRACKETS]` lives in this one file: phone, email,
-address, service area, credentials, hours, pricing, rating, social links. It
-feeds the header, footer, every page's copy, the JSON-LD schema, and all
-metadata. **Change it here and nowhere else.**
+`site.ts` holds the name, tagline, footer sign-off, phone, email, service areas
+and URL. `copy.ts` holds the client's page copy, verbatim, shared by every page
+that repeats it. **Change them there and nowhere else.**
 
-Values currently set to plausible placeholders — replace all of them before
-launch (each is marked `PLACEHOLDER` in the file):
+Still to confirm with the client (each is marked `PLACEHOLDER`):
 
-- `email` (the phone number is already set to a real one)
-- `address` (including `latitude` / `longitude` for the map and schema)
-- `metro`, `serviceAreas` — set to the Treasure Valley (Boise, ID), matching the
-  `(208)` phone. Confirm the city if the business operates from another Idaho
-  market — `208` covers the whole state, and changing `address` + `serviceAreas`
-  here updates every page, the schema, and the metadata.
-- `yearsInBusiness`, `founded`, `credentials`
-- `pricing.residentialFrom`, `pricing.commercialFrom`
-- `rating` — **must** reflect real reviews. Fabricated `aggregateRating`
-  values are a Google manual-action risk.
+- `email` — the client has not supplied a business email yet.
+- `domain` / the default `url` — set `NEXT_PUBLIC_SITE_URL` once the production domain is known.
+- `signOff` — the client's text was cut off after "A Clearer"; it currently reads
+  "A Cleaner Space. A Clearer Path."
 
-Team names, testimonials, and the `$2M general liability` figure in the trust
-bar are also placeholders. Search for them in:
-
-- `src/components/blocks.tsx` — `trustItems`
-- `src/app/about/page.tsx` — `team`
-- `src/app/*/page.tsx` — `testimonials` arrays
+No address, opening hours, ratings or social links are published. Add them to
+`site.ts` and `src/lib/schema.tsx` only once the client supplies them. Never add
+an `aggregateRating` that does not reflect real reviews.
 
 ### 2. Design tokens — `src/app/globals.css`
 
@@ -105,32 +114,46 @@ The whole visual system is one `@theme` block. Tailwind v4 generates utilities
 straight from it, so `--color-brand` becomes `bg-brand`, `text-brand`, and so on.
 Change a token and the entire site follows.
 
+The design direction is **"Plan"** — the site reads like an architect's drawing
+set: drafting-paper grey, ink linework, one cobalt accent, numbered sections,
+keyed lists and schedules.
+
 ```
-Ground        #F7F5F1   warm off-white, never pure white
-Ink           #14181C   deep charcoal, never pure black      16.9:1 on ground
-Brand         #1F3D38   deep muted green-teal, dark bands
-Brass         #B08D57   hairlines and on-dark accents only
-Brass deep    #8A6A38   brass for TEXT on light + focus rings 4.6:1 on ground
-Brass light   #C9A66B   brass for TEXT on the dark brand      5.1:1 on brand
-Warm grey     #6B635A   secondary text                        5.4:1 on ground
-Warm rule     #DDD8CE   hairline dividers (non-text)
+Ground        #EDF0F3   drafting-paper grey
+Ground deep   #F6F7F9   sheet panels, form fields
+Ink           #12161C   linework and text                      15.9:1 on ground
+Ink soft      #2E3540   reading text beside headings           10.8:1 on ground
+Brand         #12161C   dark bands
+Brand deep    #0E1116   footer
+Accent        #2348C9   cobalt — rules, fills, CTAs, labels     6.5:1 on ground
+Accent deep   #1B3AA6   hover/pressed, text on sheets           8.3:1 on ground
+Accent light  #8FA8FF   cobalt TEXT on the dark bands           8.0:1 on ink
+On accent     #DBE3FF   secondary text on the cobalt band       5.8:1 on cobalt
+Warm grey     #4A5361   secondary text                          6.8:1 on ground
+Warm rule     #C9D0D8   hairline dividers (non-text)
 ```
 
-**Three brasses, on purpose.** `#B08D57` is 2.8:1 on the ground and 3.8:1 on the
-brand — fine for a 1px rule or an icon, illegal for text on either. Text uses
-`--color-brass-deep` on light and `--color-brass-light` on dark. See the
-accessibility section below.
+**Three cobalts, on purpose.** `#2348C9` clears AA as text on the light grounds
+but is only 2.5:1 on ink, and the light cobalt that fixes that is only 3.2:1 on
+the cobalt band. So text on ink uses `--color-accent-light` and text on the
+cobalt band uses `--color-on-accent`. See the accessibility section below.
 
 Type, the display/body scale, section rhythm (`--spacing-section`,
 `--spacing-gutter`), and the single motion curve (`--ease-calm`) are in the same
-block. Fonts are **Fraunces** (display) and **Inter** (body), self-hosted by
-`next/font` with `font-display: swap` — no third-party request, no layout shift.
-To swap a family, change the import in `src/app/layout.tsx` and the
-`--font-display` / `--font-sans` tokens.
+block. Fonts are **IBM Plex Sans Condensed** (headings), **IBM Plex Sans**
+(reading text) and **IBM Plex Mono** (labels — every `text-eyebrow` element is
+mono), self-hosted by `next/font` with `font-display: swap` — no third-party
+request, no layout shift. To swap a family, change the import in
+`src/app/layout.tsx` and the `--font-display` / `--font-sans` / `--font-mono`
+tokens.
+
+The two homepage drawings (`src/components/Drawings.tsx`) are illustrative
+diagrams, captioned as such — not plans of any client property. Callout numbers
+on the suite plan follow the order of `commercial.janitorial.items`.
 
 ### 3. Photography — `public/photography/`
 
-The site ships with **17 real photographs** wired into `<PhotoSlot>`. They are
+The site ships with real photographs wired into `<PhotoSlot>`. They are
 sourced from [Unsplash](https://unsplash.com) under the
 [Unsplash License](https://unsplash.com/license), which permits commercial use
 without attribution. They are chosen to match the brief's art direction —
@@ -138,9 +161,9 @@ editorial interiors, natural light, calm, empty, no people — and are still
 **placeholders for the client's own commissioned shoot**.
 
 **One grade, one system.** Stock photography arrives with many different white
-balances. `.photo-grade` and `.photo-wash` in `globals.css` apply a single warm
-grade and a subtle brand/brass wash over every image, which is what makes them
-read as one commissioned set rather than an assortment. Tune those two rules and
+balances. `.photo-grade` and `.photo-wash` in `globals.css` apply one light,
+neutral grade and a faint cobalt wash over every image, so they sit with the
+cool drafting palette as one set rather than an assortment. Tune those two rules and
 all photography follows. Delete them once a real, consistently-graded shoot
 lands.
 
@@ -158,45 +181,130 @@ declared on each `<PhotoSlot>` and the layout will not shift:
 />
 ```
 
-Omit `src` and the slot falls back to a warm tonal placeholder.
+Omit `src` and the slot falls back to a tonal placeholder.
 
-#### What is deliberately still a placeholder
-
-Three slots are left as tonal placeholders on purpose, and should stay that way
-until real assets exist:
-
-- **The founder portrait and three team portraits** (`/about`). Attaching
-  invented names and job titles — "Nadia Okonjo, Founder" — to photographs of
-  real, identifiable people would misrepresent them. These need actual portraits
-  of actual staff.
-- **The before/after pair** (`/residential`). The copy beside those two frames
-  promises *"Same room, same light, same lens… never re-styled or re-staged."*
-  No stock pair can honour that claim, and using one would make the page assert
-  something untrue. These need a real client shoot.
-- **The service-area map** (`/about`). Specified as a custom hairline
-  illustration, not a photograph.
+The founder/team portraits, the before/after pair and the service-area map from
+the earlier demo build were removed along with the invented copy that went with
+them. Add real staff portraits or project photography only once the client
+supplies them, with alt text that describes the actual image.
 
 **Art direction for the real shoot:** editorial interiors — natural light, calm,
-empty, beautifully composed rooms. One warm grade across the whole set. No people
+empty, beautifully composed rooms. One consistent grade across the whole set. No people
 in gloves, no spray bottles, no sparkles, no bubbles, no blue-and-yellow.
 
-### 4. Wiring the quote form
+### 4. The estimate form
 
 `src/app/api/quote/route.ts` validates every submission against
-`src/lib/quote.ts` (shared with the client, so the two can never disagree) and
-then **stops at a `console.info`**. The integration point is marked with a boxed
-comment; drop in Resend/Postmark/SendGrid or a CRM webhook there.
+`src/lib/quote.ts` (shared with the client form, so the two can never disagree)
+and stores it in the `estimate_requests` table, where it appears under
+`/admin/estimates`. Property types and services in `src/lib/quote.ts` mirror the
+client's service lists.
 
-Copy `.env.example` to `.env.local` and fill in the secrets. Before going live,
-add a rate limiter — the route has none.
+The route handles per-field validation, a honeypot field (accepted silently with
+a `200`), malformed JSON (`400`), `GET` (`405`) and a per-IP rate limit (`429`).
+To also send an email notification, add it after the insert (see the comment in
+the route) so a mail outage never loses a lead.
 
-The form already handles: per-field validation on the client and again on the
-server, a honeypot field (accepted silently with a `200` so bots learn nothing),
-malformed JSON (`400`), and `GET` (`405`).
+---
+
+## Careers
+
+Jobs are managed in `/admin/jobs`; only jobs with status **Open** appear on
+`/careers`. Each job gets a URL slug generated from its title on creation
+(`commercial-cleaning-technician`, then `-2`, `-3` for duplicates), which stays
+fixed when the job is edited so shared links keep working.
+
+The application form (`src/components/ApplicationForm.tsx`) posts
+`multipart/form-data` to `/api/applications`, which:
+
+- re-validates every field with the shared zod schema in `src/lib/applications.ts`;
+- accepts an optional resume — **PDF, DOC or DOCX only, max 5 MB**, verified by the
+  file's magic bytes (not just its extension or the browser's MIME type);
+- rejects applications for jobs that are no longer open;
+- stores the application and resume in a single transaction (resumes are kept in
+  Postgres as `bytea`, since Railway has no object storage by default);
+- has a honeypot field and an in-memory per-IP rate limit (5 per 10 minutes).
+
+The in-memory rate limiters are per process — fine for one Railway instance; move
+them to Redis if you scale to several replicas.
+
+## Admin dashboard
+
+`/admin` is protected by a single password.
+
+- Sign in at `/admin/login` with `ADMIN_PASSWORD`.
+- The session is an httpOnly, `SameSite=Lax` cookie (Secure in production) holding
+  an expiry signed with HMAC-SHA256 (`ADMIN_SESSION_SECRET` + the password). It
+  lasts 12 hours. Changing either variable signs everyone out.
+- `src/middleware.ts` guards `/admin/*` and `/api/admin/*`, and every admin page,
+  route handler and server action re-checks the session itself.
+- Login attempts are rate-limited (10 per 15 minutes per IP) and the password is
+  compared in constant time.
+
+| Route                         | What it does                                                         |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `/admin`                      | Counts (open jobs, new/total applications, new estimate requests) and recent applications |
+| `/admin/jobs`                 | List, create, edit, change status (draft / open / closed), delete     |
+| `/admin/applications`         | Filter by job, status, name/email/phone; paginated; CSV export       |
+| `/admin/applications/[id]`    | Everything the applicant submitted, resume download, status, internal notes, delete |
+| `/admin/estimates`            | Estimate requests with status (new / contacted / closed) and notes   |
+
+Deleting a job keeps its applications (they become general applications). The CSV
+export quotes every cell and prefixes values starting with `= + - @` so applicant
+text cannot run as a spreadsheet formula. Resume downloads are always served as
+attachments with `X-Content-Type-Options: nosniff`.
+
+## Database
+
+- `src/lib/db.ts` — one pooled `pg` client per process (kept on `globalThis` so dev
+  hot reloads do not leak pools). Parameterized queries only. TLS is off for
+  `localhost` and `*.railway.internal`, and on (`rejectUnauthorized: false`) for any
+  other host, such as Railway's public proxy. Override with `DATABASE_SSL`.
+- `db/schema.sql` — the schema (`jobs`, `applications`, `resumes`,
+  `estimate_requests`), written with `CREATE … IF NOT EXISTS` so it is safe to run
+  repeatedly. Requires PostgreSQL 13+ (`gen_random_uuid()`).
+- `scripts/migrate.mjs` — applies the schema under an advisory lock. Run with
+  `npm run db:migrate`. It reads `.env.local` / `.env` when run locally.
+- Query modules live in `src/lib/data/`. Nothing queries the database at build time;
+  every database-backed page is `force-dynamic`.
+
+To change the schema later, add statements to `db/schema.sql` that are themselves
+idempotent (e.g. `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`).
+
+## Deploying to Railway
+
+1. **Create the project.** In Railway, create a project from this GitHub repo.
+   Railway detects Node and uses `railway.json`: it builds with `npm run build` and
+   starts with `npm run start:railway`, which runs `node scripts/migrate.mjs` and
+   then `next start -p $PORT`. Migrations therefore run on every deploy.
+2. **Add Postgres.** In the project, click **+ New → Database → PostgreSQL**.
+3. **Set variables** on the web service (Variables tab):
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (a reference to the Postgres
+     service; this uses Railway's private network, so no TLS is needed)
+   - `ADMIN_PASSWORD` = a long random password
+   - `ADMIN_SESSION_SECRET` = 32+ random characters, e.g.
+     `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+   - `NEXT_PUBLIC_SITE_URL` = the public URL (e.g. `https://your-app.up.railway.app`
+     or the custom domain). It is read at build time, so redeploy after changing it.
+4. **Deploy.** The deploy log should show `[migrate] schema is up to date.` before
+   Next starts. If `DATABASE_URL` is missing the migration exits non-zero and the
+   deploy fails rather than starting without a database.
+5. **Generate a domain** under the service's Settings → Networking (or attach a
+   custom domain), then update `NEXT_PUBLIC_SITE_URL` to match.
+6. **Sign in** at `https://<your-domain>/admin` with `ADMIN_PASSWORD`, create a job,
+   set it to **Open**, and it appears on `/careers`.
+
+To run migrations against Railway from your own machine, use the Postgres
+service's public `DATABASE_PUBLIC_URL` (TLS is enabled automatically for it):
+`DATABASE_URL="<public url>" node scripts/migrate.mjs`. If that URL carries
+`?sslmode=require`, remove the parameter and let the script choose TLS settings.
 
 ---
 
 ## Measured results
+
+> Measured before the client-copy rewrite and the careers/admin work; re-run
+> Lighthouse against the current build before quoting these numbers.
 
 Lighthouse, run against the production build on localhost with Lighthouse's
 default simulated mobile throttling (slow 4G, 4x CPU slowdown):
@@ -223,10 +331,9 @@ HTTP/2 lifts this further.
 
 Two performance decisions worth keeping:
 
-- **Fraunces is loaded with the weight axis only.** Adding its `SOFT`, `WONK`,
-  and `opsz` axes tripled the file to 118KB and cost ~6 Lighthouse points for
-  variation settings this design never uses. Do not add axes back without
-  re-measuring.
+- **Only the IBM Plex weights the design uses are loaded** (Condensed 500/600,
+  Sans 400/500/600, Mono 400/500). Each extra weight is another font file on
+  every page; add one only when a design change needs it.
 - **Framer Motion is loaded through `LazyMotion` + `m`** (`MotionProvider.tsx`),
   not the full `motion` runtime — 28KB less JS on every page. The provider uses
   `strict`, so importing `motion.*` throws rather than silently reintroducing
@@ -240,8 +347,8 @@ on all seven pages):
 - Exactly one `<h1>` per page; no skipped heading levels on any page.
 - Real landmarks (`header`, `main`, `nav`, `footer`, `aside`) and a skip link.
 - All text clears 4.5:1. The palette table above lists the measured ratios.
-- Focus rings are visible everywhere, in `--color-brass-deep` at 2px with 3px
-  offset.
+- Focus rings are visible everywhere: 3px cobalt with a 2px offset, switching
+  to `--color-accent-light` on the ink and cobalt bands.
 - The multi-step form is fully keyboard-navigable: each step is a `<fieldset>`
   with the question as its `<legend>`, focus moves to the new question on every
   advance, step changes are announced through an `aria-live` region, and the
@@ -251,11 +358,10 @@ on all seven pages):
 - `prefers-reduced-motion: reduce` disables every transform and keeps opacity
   only, per the brief — verified: zero live transforms across 199 elements.
 
-**Two brasses, and why it matters.** `--color-brass` (#B08D57) is only 3.8:1 on
-the dark brand ground, which fails AA for the 11px eyebrow labels. On-dark text
-must use `--color-brass-light`; on-light text must use `--color-brass-deep`.
-Plain `--color-brass` is for hairlines and icons only. This was a real audit
-failure before it was caught, so keep the split if you retune the palette.
+**Three cobalts, and why it matters.** `--color-accent` (#2348C9) is only 2.5:1
+on ink, and `--color-accent-light` is only 3.2:1 on the cobalt band — both fail
+AA for 13px labels. On-ink text must use `--color-accent-light`; on-cobalt text
+must use `--color-on-accent`. Keep the split if you retune the palette.
 
 ## Mobile
 
@@ -267,11 +373,11 @@ horizontally at any width.
   `@media (pointer: coarse)` in `globals.css`, not an expanded pseudo-element —
   overlapping hit areas let one link steal taps from the link above it. The
   `.link-underline` rule sets `background-origin: content-box` so that padding
-  does not drag the brass underline away from the text.
+  does not drag the cobalt underline away from the text.
 - **Radio and checkbox rows** are wrapped in their `<label>`, so the whole
   327×96px row is tappable rather than the 16px control.
-- **Eyebrow labels** step from 11px to 12px below 768px. The brief specifies
-  11–12px; uppercase at 0.14em tracking needs the top of that range on a phone.
+- **Labels** are 13px mono in sentence case at every width, so they need no
+  phone-specific bump.
 - **The header is opaque.** A translucent sticky bar let dark-section content
   ghost through it while scrolling, which read as a rendering fault.
 - **The bottom bar** gives click-to-call top billing on mobile and collapses to
@@ -282,11 +388,12 @@ horizontally at any width.
 
 One curve — `cubic-bezier(0.16, 1, 0.3, 1)` — everywhere. Fade-up on scroll is
 20px of travel over 700ms (`src/components/Motion.tsx`). Images scale to 1.03 on
-hover, never more. Links get an animated brass underline. There are no
+hover, never more. Links get an animated cobalt underline. There are no
 carousels, no parallax, no spinning counters, and no autoplay.
 
-Content is server-rendered and visible without JavaScript: the reveal animations
-add opacity, they do not gate the content.
+Content is server-rendered. The reveal animations start at opacity 0, so a
+`<noscript>` rule in `src/app/layout.tsx` shows everything when JavaScript is
+off — the animations never gate the content.
 
 ## SEO
 
@@ -305,13 +412,10 @@ that mistake impossible.
 
 ## Before launch
 
-- [ ] Replace every `PLACEHOLDER` in `src/config/site.ts`
-- [ ] Replace testimonials with real, attributed quotes
-- [ ] Confirm `rating` matches your actual review profile, or remove it
-- [ ] Confirm the insurance figure in `trustItems` and the credentials list
-- [ ] Replace the Unsplash placeholders with the client's commissioned shoot
-- [ ] Shoot the four team portraits and the before/after pair (still placeholders)
-- [ ] Commission the service-area map illustration
-- [ ] Wire `/api/quote` to email or CRM, and add a rate limiter
-- [ ] Point `site.url` at the production domain
-- [ ] Confirm the published starting-at prices with the business
+- [ ] Replace the `PLACEHOLDER` email in `src/config/site.ts`
+- [ ] Confirm the footer sign-off ("A Cleaner Space. A Clearer Path." — client text was cut off)
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain
+- [ ] Set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` on Railway
+- [ ] Replace the Unsplash placeholders with the client's own photography
+- [ ] Optionally wire an email notification for new estimate requests and applications
+- [ ] Have the client review the application form questions and consent wording

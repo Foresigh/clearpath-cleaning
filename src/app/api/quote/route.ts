@@ -1,43 +1,31 @@
 import { NextResponse } from "next/server";
+import { insertEstimate } from "@/lib/data/estimates";
+import { isDatabaseConfigured } from "@/lib/db";
 import { quoteSchema } from "@/lib/quote";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 /**
- * POST /api/quote — the quote request endpoint.
+ * POST /api/quote — the "Request a Complimentary Estimate" form.
  *
- * Validation is real. Delivery is stubbed.
+ * Validates against src/lib/quote.ts (shared with the client form) and stores
+ * the request in `estimate_requests`, where it appears under /admin/estimates.
  *
- * ┌──────────────────────────────────────────────────────────────────────────┐
- * │  WIRE THE REAL INTEGRATION HERE                                          │
- * │                                                                          │
- * │  Replace the `console.info` below with whichever you use:                │
- * │                                                                          │
- * │  Email (Resend, Postmark, SendGrid):                                     │
- * │    await resend.emails.send({                                            │
- * │      from: "site@clearpathcleaners.com",                                 │
- * │      to: process.env.QUOTE_INBOX!,                                       │
- * │      subject: `Quote request — ${data.name} (${data.propertyType})`,     │
- * │      text: formatQuote(data),                                            │
- * │    });                                                                   │
- * │                                                                          │
- * │  CRM (HubSpot, Pipedrive, Jobber, Salesforce):                           │
- * │    await fetch(process.env.CRM_WEBHOOK_URL!, {                           │
- * │      method: "POST",                                                     │
- * │      headers: {                                                          │
- * │        "Content-Type": "application/json",                               │
- * │        Authorization: `Bearer ${process.env.CRM_TOKEN}`,                 │
- * │      },                                                                  │
- * │      body: JSON.stringify(data),                                         │
- * │    });                                                                   │
- * │                                                                          │
- * │  Put the secrets in .env.local (see .env.example). Never commit them.    │
- * │  Add a rate limiter (Upstash, or your host's) before going live.        │
- * └──────────────────────────────────────────────────────────────────────────┘
+ * To also notify someone by email, add a Resend/Postmark/SendGrid call after
+ * the insert below (see .env.example). Keep the insert first so a mail outage
+ * never loses a lead.
  */
 export async function POST(request: Request) {
-  let payload: unknown;
+  const limit = rateLimit(`quote:${clientIp(request.headers)}`, 10, 10 * 60 * 1000);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { message: "Too many requests. Please wait a few minutes, or call us instead." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
 
+  let payload: unknown;
   try {
     payload = await request.json();
   } catch {
@@ -65,21 +53,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true }, { status: 200 });
   }
 
-  // ── STUB ────────────────────────────────────────────────────────────────
-  // Nothing leaves the server yet. Swap this for the integration above.
-  console.info("[quote] new request", {
-    receivedAt: new Date().toISOString(),
-    propertyType: data.propertyType,
-    size: data.size,
-    frequency: data.frequency,
-    services: data.services,
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    address: data.address,
-    notes: data.notes || undefined,
-  });
-  // ────────────────────────────────────────────────────────────────────────
+  if (!isDatabaseConfigured()) {
+    if (process.env.NODE_ENV !== "production") {
+      // Local development without a database: log instead of storing.
+      console.info("[quote] DATABASE_URL not set — request not stored", {
+        name: data.name,
+        email: data.email,
+        propertyType: data.propertyType,
+      });
+      return NextResponse.json({ ok: true }, { status: 201 });
+    }
+    console.error("[quote] DATABASE_URL is not set; cannot store estimate request.");
+    return NextResponse.json(
+      { message: "We could not save your request right now. Please call us instead." },
+      { status: 503 },
+    );
+  }
+
+  try {
+    await insertEstimate(data);
+  } catch (err) {
+    console.error("[quote] insert failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json(
+      { message: "We could not save your request right now. Please call us instead." },
+      { status: 500 },
+    );
+  }
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }

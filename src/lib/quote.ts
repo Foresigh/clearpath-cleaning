@@ -6,11 +6,15 @@ import { z } from "zod";
  */
 
 export const propertyTypes = [
-  { value: "home", label: "Home", hint: "Single-family, townhome, or condo" },
-  { value: "office", label: "Office", hint: "Class A, professional, or coworking" },
-  { value: "medical", label: "Medical suite", hint: "Practice, dental, or outpatient" },
-  { value: "retail", label: "Retail", hint: "Boutique, showroom, or gallery" },
-  { value: "property", label: "Multi-property", hint: "Portfolio or property management" },
+  { value: "corporate-office", label: "Corporate office", hint: "Or professional building" },
+  { value: "retail", label: "Retail", hint: "Store or showroom" },
+  { value: "church", label: "Church", hint: "Or religious facility" },
+  { value: "fitness", label: "Fitness center" },
+  { value: "apartment-community", label: "Apartment community", hint: "Including common areas" },
+  { value: "financial", label: "Financial institution" },
+  { value: "salon", label: "Salon or business suite" },
+  { value: "property-management", label: "Property management facility" },
+  { value: "home", label: "Home or apartment", hint: "Residential cleaning" },
   { value: "other", label: "Something else", hint: "Tell us in the notes" },
 ] as const;
 
@@ -24,24 +28,32 @@ export const sizeRanges = [
 ] as const;
 
 export const frequencies = [
-  { value: "nightly", label: "Nightly", hint: "Five to seven visits a week" },
-  { value: "weekly", label: "Weekly", hint: "The most common choice" },
+  { value: "daily", label: "Daily or several times a week" },
+  { value: "weekly", label: "Weekly" },
   { value: "biweekly", label: "Every other week" },
   { value: "monthly", label: "Monthly" },
-  { value: "one-time", label: "One time", hint: "Deep clean, move, or build-out" },
+  { value: "one-time", label: "One time", hint: "Deep clean, move, or post-construction" },
   { value: "unsure", label: "Recommend something" },
 ] as const;
 
 export const serviceOptions = [
+  { value: "janitorial", label: "Routine janitorial" },
+  { value: "deep", label: "Deep cleaning" },
+  { value: "carpet", label: "Carpet cleaning" },
+  { value: "windows", label: "Interior window cleaning" },
+  { value: "floor-care", label: "Detailed floor care" },
+  { value: "move", label: "Move-in / move-out cleaning" },
+  { value: "post-construction", label: "Post-construction cleaning" },
+  { value: "supply", label: "Facility supply management" },
+  { value: "standard-home", label: "Standard home cleaning" },
   { value: "recurring", label: "Recurring housekeeping" },
-  { value: "deep", label: "Deep clean" },
-  { value: "move", label: "Move-in / move-out" },
-  { value: "post-construction", label: "Post-construction" },
-  { value: "janitorial", label: "Janitorial" },
-  { value: "floor-care", label: "Floor care" },
-  { value: "windows", label: "Interior glass" },
   { value: "unsure", label: "Not sure — advise us" },
 ] as const;
+
+/** value → label lookup for the admin views. */
+export function optionLabel(list: readonly { value: string; label: string }[], value: string) {
+  return list.find((o) => o.value === value)?.label ?? value;
+}
 
 const values = <T extends readonly { value: string }[]>(list: T) =>
   list.map((o) => o.value) as [string, ...string[]];
@@ -51,13 +63,14 @@ export const quoteSchema = z.object({
   size: z.enum(values(sizeRanges)),
   frequency: z.enum(values(frequencies)),
   services: z.array(z.enum(values(serviceOptions))).min(1, "Choose at least one service."),
-  name: z.string().trim().min(2, "Please enter your name."),
-  email: z.string().trim().email("Please enter a valid email address."),
+  name: z.string().trim().min(2, "Please enter your name.").max(200),
+  email: z.string().trim().max(320).email("Please enter a valid email address."),
   phone: z
     .string()
     .trim()
+    .max(40, "Please enter a phone number we can reach you on.")
     .regex(/^[\d\s().+-]{10,}$/, "Please enter a phone number we can reach you on."),
-  address: z.string().trim().min(5, "Please enter the property address."),
+  address: z.string().trim().min(5, "Please enter the property address.").max(500),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
   /**
    * Honeypot. Real people never fill this; bots almost always do.
@@ -65,7 +78,7 @@ export const quoteSchema = z.object({
    * bot exactly which field caught it. The route accepts the request and
    * discards it instead — see src/app/api/quote/route.ts.
    */
-  company: z.string().optional(),
+  company: z.string().max(500).optional(),
 });
 
 export type QuoteInput = z.infer<typeof quoteSchema>;

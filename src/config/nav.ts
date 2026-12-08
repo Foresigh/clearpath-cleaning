@@ -1,31 +1,32 @@
 export const primaryNav = [
-  { href: "/residential", label: "Residential" },
   { href: "/commercial", label: "Commercial" },
-  { href: "/services", label: "Services" },
+  { href: "/residential", label: "Residential" },
+  { href: "/clear-path-standard", label: "Our Standard" },
   { href: "/process", label: "Our Process" },
   { href: "/about", label: "About" },
+  { href: "/careers", label: "Careers" },
 ] as const;
 
 export const footerNav = [
   {
     heading: "Services",
     links: [
-      { href: "/services#recurring", label: "Recurring Housekeeping" },
-      { href: "/services#deep", label: "Deep Clean" },
-      { href: "/services#move", label: "Move-In / Move-Out" },
-      { href: "/services#post-construction", label: "Post-Construction" },
-      { href: "/services#janitorial", label: "Janitorial" },
-      { href: "/services#floor-care", label: "Floor Care" },
+      { href: "/commercial", label: "Commercial Cleaning" },
+      { href: "/commercial#janitorial", label: "Routine Janitorial" },
+      { href: "/commercial#specialized", label: "Specialized Cleaning" },
+      { href: "/commercial#supply", label: "Facility Supply Management" },
+      { href: "/residential", label: "Residential Cleaning" },
     ],
   },
   {
     heading: "Company",
     links: [
-      { href: "/about", label: "About" },
+      { href: "/about", label: "About Clear Path" },
+      { href: "/clear-path-standard", label: "The Clear Path Standard" },
       { href: "/process", label: "Our Process" },
-      { href: "/residential", label: "For Your Home" },
-      { href: "/commercial", label: "For Your Business" },
-      { href: "/contact", label: "Request a Quote" },
+      { href: "/service-areas", label: "Service Areas" },
+      { href: "/careers", label: "Careers" },
+      { href: "/contact", label: "Contact Us" },
     ],
   },
 ] as const;
