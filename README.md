@@ -275,8 +275,8 @@ idempotent (e.g. `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`).
 
 1. **Create the project.** In Railway, create a project from this GitHub repo.
    Railway detects Node and uses `railway.json`: it builds with `npm run build` and
-   starts with `npm run start:railway`, which runs `node scripts/migrate.mjs` and
-   then `next start -p $PORT`. Migrations therefore run on every deploy.
+   starts with `npm run start:railway`, which runs `node scripts/migrate.mjs --optional`
+   and then `next start -p $PORT`. Migrations therefore run on every deploy.
 2. **Add Postgres.** In the project, click **+ New → Database → PostgreSQL**.
 3. **Set variables** on the web service (Variables tab):
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (a reference to the Postgres
@@ -287,8 +287,10 @@ idempotent (e.g. `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`).
    - `NEXT_PUBLIC_SITE_URL` = the public URL (e.g. `https://your-app.up.railway.app`
      or the custom domain). It is read at build time, so redeploy after changing it.
 4. **Deploy.** The deploy log should show `[migrate] schema is up to date.` before
-   Next starts. If `DATABASE_URL` is missing the migration exits non-zero and the
-   deploy fails rather than starting without a database.
+   Next starts. If `DATABASE_URL` is missing the migration is skipped and the site
+   still starts: the pages work, while the forms and /admin report the database as
+   unavailable until it is set. (Run by hand without `--optional`, a missing
+   `DATABASE_URL` is an error.)
 5. **Generate a domain** under the service's Settings → Networking (or attach a
    custom domain), then update `NEXT_PUBLIC_SITE_URL` to match.
 6. **Sign in** at `https://<your-domain>/admin` with `ADMIN_PASSWORD`, create a job,

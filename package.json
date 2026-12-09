@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "start:railway": "node scripts/migrate.mjs && next start -p ${PORT:-3000}",
+    "start:railway": "node scripts/migrate.mjs --optional && next start -p ${PORT:-3000}",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs"

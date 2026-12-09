@@ -2,6 +2,7 @@
 /**
  * Applies db/schema.sql to DATABASE_URL. Idempotent (CREATE … IF NOT EXISTS),
  * so it runs on every Railway deploy before `next start` — see railway.json.
+ * With --optional (as on deploy) a missing DATABASE_URL skips instead of failing.
  *
  *   npm run db:migrate
  *   node scripts/migrate.mjs            # same thing, without npm
@@ -45,6 +46,13 @@ for (const file of [".env.local", ".env"]) {
 
 const url = process.env.DATABASE_URL;
 if (!url) {
+  // On deploy (`--optional`) a missing database must not stop the site from
+  // starting: the marketing pages work without one, and the forms and /admin
+  // answer "unavailable" until DATABASE_URL is set. Run by hand, it is an error.
+  if (process.argv.includes("--optional")) {
+    console.warn("[migrate] DATABASE_URL is not set. Skipping migration; starting without a database.");
+    process.exit(0);
+  }
   console.error("[migrate] DATABASE_URL is not set. Nothing to migrate.");
   process.exit(1);
 }
