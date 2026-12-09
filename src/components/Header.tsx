@@ -48,7 +48,7 @@ export function Header() {
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-6 font-mono text-[0.875rem] xl:gap-8">
+          <ul className="flex items-center gap-4 font-mono text-[0.875rem] xl:gap-8">
             {primaryNav.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -57,7 +57,7 @@ export function Header() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "link-underline",
+                      "link-underline whitespace-nowrap",
                       active ? "text-accent" : "text-ink hover:text-accent",
                     )}
                   >
@@ -72,13 +72,13 @@ export function Header() {
         <div className="flex items-center gap-3">
           <a
             href={site.phoneHref}
-            className="hidden font-mono text-[0.875rem] text-ink transition-colors duration-300 hover:text-accent sm:inline-block lg:hidden 2xl:inline-block"
+            className="hidden font-mono text-[0.875rem] text-ink transition-colors duration-300 hover:text-accent sm:inline-block lg:hidden"
           >
             {site.phone}
           </a>
           <Link
             href="/contact"
-            className="hidden bg-accent px-5 py-3 text-small font-medium text-white transition-colors duration-300 hover:bg-accent-deep sm:inline-flex"
+            className="hidden whitespace-nowrap bg-accent px-5 py-3 text-small font-medium text-white transition-colors duration-300 hover:bg-accent-deep sm:inline-flex"
           >
             Request an Estimate
           </Link>
