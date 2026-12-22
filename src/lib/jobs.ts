@@ -55,6 +55,28 @@ const lines = z
   )
   .pipe(z.array(z.string().max(500)).max(50, "Keep it to 50 lines or fewer."));
 
+/** Fields a job must have before it can be open (listed on /careers). */
+export const requiredToPublish = {
+  location: "Enter where the work is before publishing.",
+  schedule: "Enter the schedule before publishing.",
+  summary: "Write a short summary before publishing.",
+  description: "Write a description before publishing.",
+} as const;
+
+/** The fields still missing before this job can be published, with their messages. */
+export function missingToPublish(job: {
+  location: string;
+  schedule: string;
+  summary: string;
+  description: string;
+}): Record<string, string> {
+  const missing: Record<string, string> = {};
+  for (const [key, message] of Object.entries(requiredToPublish)) {
+    if (!job[key as keyof typeof requiredToPublish].trim()) missing[key] = message;
+  }
+  return missing;
+}
+
 /** The admin job form. Responsibilities/requirements arrive as one-item-per-line text. */
 export const jobFormSchema = z.object({
   title: z.string().trim().min(3, "Enter a job title.").max(150),
@@ -69,6 +91,14 @@ export const jobFormSchema = z.object({
   responsibilities: lines,
   requirements: lines,
   status: z.enum(values(jobStatuses), { errorMap: () => ({ message: "Choose a status." }) }),
+}).superRefine((job, ctx) => {
+  // A draft can be saved half-written; an open job is on /careers, so it must be complete.
+  if (job.status !== "open") return;
+  for (const [key, message] of Object.entries(requiredToPublish)) {
+    if (!job[key as keyof typeof requiredToPublish]) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message });
+    }
+  }
 });
 
 export type JobFormInput = z.infer<typeof jobFormSchema>;

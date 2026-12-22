@@ -1,14 +1,93 @@
 "use client";
 
-import { useActionState } from "react";
-import { employmentTypes, type Job, jobStatuses } from "@/lib/jobs";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { employmentTypes, type Job, jobStatuses, missingToPublish, requiredToPublish } from "@/lib/jobs";
 import { saveJob, type JobFormState } from "../actions";
 import { SubmitButton } from "./ConfirmButton";
 import { btn, input, Notice } from "./ui";
 
-export function JobForm({ job }: { job?: Job }) {
+const LABELS: Record<string, string> = {
+  title: "Job title",
+  location: "Location",
+  schedule: "Schedule",
+  summary: "Summary",
+  description: "Description",
+};
+const ORDER = ["title", "location", "schedule", "summary", "description"];
+
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+
+/**
+ * Checks the form in the browser before sending, so incomplete fields are
+ * boxed in red at once. The server runs the same rules (lib/jobs.ts) and its
+ * answer replaces these if it differs.
+ */
+function check(fd: FormData): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (text(fd, "title").length < 3) errors.title = "Enter a job title.";
+  if (text(fd, "status") === "open") {
+    Object.assign(
+      errors,
+      missingToPublish({
+        location: text(fd, "location"),
+        schedule: text(fd, "schedule"),
+        summary: text(fd, "summary"),
+        description: text(fd, "description"),
+      }),
+    );
+  }
+  return errors;
+}
+
+export function JobForm({ job, highlightMissing = false }: { job?: Job; highlightMissing?: boolean }) {
   const [state, action] = useActionState<JobFormState, FormData>(saveJob, {});
-  const e = state.errors ?? {};
+  const [clientErrors, setClientErrors] = useState<Record<string, string> | null>(() =>
+    highlightMissing && job ? missingToPublish(job) : null,
+  );
+  const [status, setStatus] = useState<string>(job?.status ?? "draft");
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // A fresh server answer replaces the browser's check.
+  useEffect(() => {
+    if (state.errors || state.message) setClientErrors(null);
+  }, [state]);
+
+  const e: Record<string, string> = clientErrors ?? state.errors ?? {};
+  const listed = ORDER.filter((k) => e[k]);
+  const message = clientErrors
+    ? Object.keys(clientErrors).length > 0
+      ? "This job is not complete. Fill in the fields marked in red."
+      : undefined
+    : state.message;
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    const errors = check(new FormData(event.currentTarget));
+    if (Object.keys(errors).length > 0) {
+      event.preventDefault();
+      setClientErrors(errors);
+      requestAnimationFrame(() => {
+        const first = ORDER.find((k) => errors[k]);
+        formRef.current?.querySelector<HTMLElement>(`#job-${first}`)?.focus();
+      });
+    } else {
+      setClientErrors(null);
+    }
+  }
+
+  /** Clear a field's error as soon as it has content. */
+  function onInput(event: FormEvent<HTMLFormElement>) {
+    const target = event.target as HTMLInputElement;
+    if (!target.name || !e[target.name] || !target.value.trim()) return;
+    if (target.name === "title" && target.value.trim().length < 3) return;
+    setClientErrors((prev) => {
+      const next = { ...(prev ?? state.errors ?? {}) };
+      delete next[target.name];
+      return next;
+    });
+  }
+
+  const publishNeeds = (name: string) => status === "open" && name in requiredToPublish;
 
   const field = (
     name: string,
@@ -16,23 +95,27 @@ export function JobForm({ job }: { job?: Job }) {
     props: { defaultValue?: string; hint?: string; required?: boolean; maxLength?: number } = {},
   ) => (
     <div>
-      <label htmlFor={`job-${name}`} className="block text-small font-medium">
+      <label htmlFor={`job-${name}`} className="block font-mono text-[0.8125rem]">
         {label}
-        {!props.required && <span className="ml-2 font-normal text-warm-grey">Optional</span>}
+        {props.required || publishNeeds(name) ? (
+          <span className="ml-2 font-normal text-danger" aria-hidden="true">*</span>
+        ) : (
+          <span className="ml-2 font-normal text-warm-grey">Optional</span>
+        )}
       </label>
       {props.hint && <p className="mt-1 text-[0.8125rem] text-warm-grey">{props.hint}</p>}
       <input
         id={`job-${name}`}
         name={name}
         defaultValue={props.defaultValue}
-        required={props.required}
+        required={props.required || publishNeeds(name)}
         maxLength={props.maxLength}
         aria-invalid={e[name] ? true : undefined}
         aria-describedby={e[name] ? `job-${name}-error` : undefined}
         className={`mt-2 ${input}`}
       />
       {e[name] && (
-        <p id={`job-${name}-error`} className="mt-1 text-small text-red-800">
+        <p id={`job-${name}-error`} className="field-error mt-1.5 text-small font-medium">
           {e[name]}
         </p>
       )}
@@ -45,9 +128,13 @@ export function JobForm({ job }: { job?: Job }) {
     props: { defaultValue?: string; hint?: string; rows?: number } = {},
   ) => (
     <div>
-      <label htmlFor={`job-${name}`} className="block text-small font-medium">
+      <label htmlFor={`job-${name}`} className="block font-mono text-[0.8125rem]">
         {label}
-        <span className="ml-2 font-normal text-warm-grey">Optional</span>
+        {publishNeeds(name) ? (
+          <span className="ml-2 font-normal text-danger" aria-hidden="true">*</span>
+        ) : (
+          <span className="ml-2 font-normal text-warm-grey">Optional</span>
+        )}
       </label>
       {props.hint && <p className="mt-1 text-[0.8125rem] text-warm-grey">{props.hint}</p>}
       <textarea
@@ -55,12 +142,13 @@ export function JobForm({ job }: { job?: Job }) {
         name={name}
         rows={props.rows ?? 6}
         defaultValue={props.defaultValue}
+        required={publishNeeds(name)}
         aria-invalid={e[name] ? true : undefined}
         aria-describedby={e[name] ? `job-${name}-error` : undefined}
         className={`mt-2 ${input}`}
       />
       {e[name] && (
-        <p id={`job-${name}-error`} className="mt-1 text-small text-red-800">
+        <p id={`job-${name}-error`} className="field-error mt-1.5 text-small font-medium">
           {e[name]}
         </p>
       )}
@@ -68,8 +156,29 @@ export function JobForm({ job }: { job?: Job }) {
   );
 
   return (
-    <form action={action} className="flex flex-col gap-6">
-      {state.message && <Notice tone="error">{state.message}</Notice>}
+    <form ref={formRef} action={action} onSubmit={onSubmit} onInput={onInput} noValidate className="flex flex-col gap-6">
+      {message && (
+        <div ref={summaryRef}>
+          <Notice tone="error">
+            <p className="font-medium">{message}</p>
+            {listed.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-1">
+                {listed.map((k) => (
+                  <li key={k}>
+                    <a href={`#job-${k}`} className="underline underline-offset-4">
+                      {LABELS[k]}: {e[k]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Notice>
+        </div>
+      )}
+      <p className="text-small text-warm-grey">
+        <span className="text-danger" aria-hidden="true">*</span> Required
+        {status === "open" ? " to publish." : ". A draft can be saved with just a title; more is required to publish."}
+      </p>
       {job && <input type="hidden" name="id" value={job.id} />}
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -80,7 +189,7 @@ export function JobForm({ job }: { job?: Job }) {
           maxLength: 150,
         })}
         <div>
-          <label htmlFor="job-employmentType" className="block text-small font-medium">
+          <label htmlFor="job-employmentType" className="block font-mono text-[0.8125rem]">
             Employment type
           </label>
           <select
@@ -107,14 +216,15 @@ export function JobForm({ job }: { job?: Job }) {
           maxLength: 100,
         })}
         <div>
-          <label htmlFor="job-status" className="block text-small font-medium">
+          <label htmlFor="job-status" className="block font-mono text-[0.8125rem]">
             Status
           </label>
-          <p className="mt-1 text-[0.8125rem] text-warm-grey">Only open jobs appear on /careers.</p>
+          <p className="mt-1 text-[0.8125rem] text-warm-grey">Only open jobs appear on /careers, and they need every field marked *.</p>
           <select
             id="job-status"
             name="status"
             defaultValue={job?.status ?? "draft"}
+            onChange={(ev) => setStatus(ev.target.value)}
             className={`mt-2 ${input}`}
           >
             {jobStatuses.map((s) => (
@@ -150,7 +260,9 @@ export function JobForm({ job }: { job?: Job }) {
       </div>
 
       <div className="flex gap-3">
-        <SubmitButton className={btn.primary}>{job ? "Save changes" : "Create job"}</SubmitButton>
+        <SubmitButton className={btn.primary} pendingLabel={job ? "Saving…" : "Posting…"}>
+          {job ? "Save changes" : status === "open" ? "Post job" : "Save draft"}
+        </SubmitButton>
       </div>
     </form>
   );

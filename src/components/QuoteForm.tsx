@@ -237,6 +237,7 @@ export function QuoteForm() {
             <div
               className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2"
               aria-describedby={errors.services ? "services-error" : undefined}
+              data-invalid={errors.services ? "" : undefined}
             >
               {serviceOptions.map((option) => {
                 const checked = draft.services.includes(option.value);
@@ -330,7 +331,7 @@ export function QuoteForm() {
             </div>
 
             {serverError && (
-              <p role="alert" className="mt-8 border-l-2 border-accent-deep pl-4 text-small text-ink">
+              <p role="alert" className="mt-8 border-l-[3px] border-danger bg-danger-bg p-4 text-small text-ink">
                 {serverError} You can always reach us at{" "}
                 <a href={site.phoneHref} className="link-underline font-medium">
                   {site.phone}
@@ -401,7 +402,7 @@ function ChoiceStep({
       <p className="mt-4 text-body text-warm-grey">{help}</p>
       {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      <div className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2">
+      <div className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2" data-invalid={error ? "" : undefined}>
         {options.map((option) => {
           const checked = value === option.value;
           return (
@@ -470,7 +471,7 @@ function TextField({
         onChange={(e) => onChange(e.target.value)}
         className={cn(
           "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
-          error ? "border-accent-deep" : "border-warm-rule focus:border-accent-deep",
+          error ? "border-danger" : "border-warm-rule focus:border-accent-deep",
         )}
       />
       {error && <FieldError id={errorId}>{error}</FieldError>}
@@ -480,19 +481,28 @@ function TextField({
 
 function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <p id={id} role="alert" className="mt-2 text-small text-ink">
-      <span aria-hidden="true" className="mr-2 text-accent-deep">
-        —
-      </span>
+    <p id={id} role="alert" className="field-error mt-2 text-small font-medium">
+      <span aria-hidden="true" className="mr-1.5 inline-flex h-4 w-4 -translate-y-px items-center justify-center rounded-full bg-danger align-middle font-mono text-[0.6875rem] font-semibold leading-none text-white">!</span>
       {children}
     </p>
   );
 }
 
 function SentPanel({ name }: { name?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Bring the confirmation into view (below the sticky header) and announce it.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "start" });
+    ref.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <div className="border-t border-accent pt-10">
-      <p className="text-eyebrow uppercase text-warm-grey">Request received</p>
+    <div ref={ref} tabIndex={-1} className="scroll-mt-28 border-t-[3px] border-success bg-success-bg p-6 outline-none md:p-10" role="status">
+      <p className="flex items-center gap-4 font-medium text-success">
+        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </span>
+        Submitted successfully. Request received.
+      </p>
       <h2 className="mt-6 font-display text-display-m">
         Thank you{name ? `, ${name.split(" ")[0]}` : ""}. It is with us.
       </h2>

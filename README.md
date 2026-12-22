@@ -192,6 +192,21 @@ supplies them, with alt text that describes the actual image.
 empty, beautifully composed rooms. One consistent grade across the whole set. No people
 in gloves, no spray bottles, no sparkles, no bubbles, no blue-and-yellow.
 
+
+### Admin video — `public/video/`
+
+The admin sign-in and overview use two short, muted, looping clips, re-encoded
+to 1280px H.264 without audio (under 1 MB each) with a poster frame for each:
+
+| File | Source | Licence |
+|---|---|---|
+| `admin-office.mp4` | Pexels video 5483080, "An empty office", cottonbro studio | [Pexels License](https://www.pexels.com/license/): free to use, no attribution required |
+| `admin-floor-care.mp4` | Pexels video 6195524, "Floor being mopped", Tima Miroshnichenko (trimmed to 12 s) | Pexels License |
+
+They are decorative (`aria-hidden`), do not autoplay for people who ask for
+reduced motion, and always have a pause button (WCAG 2.2.2). Clips with readable
+signs, logos or prominent faces were rejected.
+
 ### 4. The estimate form
 
 `src/app/api/quote/route.ts` validates every submission against
@@ -243,11 +258,23 @@ them to Redis if you scale to several replicas.
 
 | Route                         | What it does                                                         |
 | ----------------------------- | -------------------------------------------------------------------- |
-| `/admin`                      | Counts (open jobs, new/total applications, new estimate requests) and recent applications |
+| `/admin`                      | Greeting, counts (open jobs, new/total applications, new estimate requests), recent applications and new estimate requests |
 | `/admin/jobs`                 | List, create, edit, change status (draft / open / closed), delete     |
 | `/admin/applications`         | Filter by job, status, name/email/phone; paginated; CSV export       |
 | `/admin/applications/[id]`    | Everything the applicant submitted, resume download, status, internal notes, delete |
 | `/admin/estimates`            | Estimate requests with status (new / contacted / closed) and notes   |
+
+**Publishing rules.** A draft can be saved with only a title. A job can only be
+**open** (listed on /careers) once it has a location, schedule, summary and
+description — `requiredToPublish` in `src/lib/jobs.ts`. The job form checks this in
+the browser, the server re-checks it, and setting a draft to Open from the jobs list
+sends you to the job with the missing fields marked instead of publishing it.
+
+**Form feedback, site-wide.** Any incomplete or invalid field is boxed in red
+(`--color-danger`, 6.3:1) with a red message beneath it and a summary at the top;
+option groups get a red outline. These come from `aria-invalid` / `data-invalid`
+(rules in `globals.css`), so every form behaves the same. Each submission ends on a
+green "Submitted successfully" / "Saved successfully" confirmation.
 
 Deleting a job keeps its applications (they become general applications). The CSV
 export quotes every cell and prefixes values starting with `= + - @` so applicant

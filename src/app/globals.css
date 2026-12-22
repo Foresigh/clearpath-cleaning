@@ -24,6 +24,13 @@
   --color-on-dark-muted: #c8d2e6; /* secondary on ink 11.9:1, on cobalt 4.9:1 */
   --color-on-accent: #dbe3ff;     /* secondary text on the cobalt band — 5.8:1 */
 
+  /* Form states. Danger is 6.3:1 on white (text and the red box both pass);
+     success 5.6:1. */
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-success: #067647;
+  --color-success-bg: #ecfdf3;
+
   /* ── Type ───────────────────────────────────────────────────────────────
      IBM Plex: condensed for headings, sans for reading, mono for labels. */
   --font-display: var(--font-plex-condensed), "Arial Narrow", system-ui, sans-serif;
@@ -172,6 +179,68 @@
   .photo-grade {
     filter: saturate(0.88) contrast(1.02);
   }
+  /* Incomplete or invalid fields get a red box, on every form. Fields flagged
+     by our own validation carry aria-invalid; option grids carry data-invalid. */
+  :is(input, select, textarea)[aria-invalid="true"]:not([type="checkbox"], [type="radio"], [type="file"]) {
+    border-color: var(--color-danger) !important;
+    background-color: var(--color-danger-bg) !important;
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+  :is(input[type="checkbox"], input[type="radio"], input[type="file"])[aria-invalid="true"],
+  [data-invalid] {
+    outline: 2px solid var(--color-danger);
+    outline-offset: 3px;
+  }
+  .field-error {
+    color: var(--color-danger);
+  }
+
+  /* Native validation (fields with required/type and no aria-invalid yet):
+     red once the person has left the field or tried to submit. */
+  :is(input, select, textarea):user-invalid:not([type="checkbox"], [type="radio"], [type="file"]) {
+    border-color: var(--color-danger) !important;
+    background-color: var(--color-danger-bg) !important;
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+
+  /* Admin data tables: mono column heads, hairline rows, a quiet hover. */
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--text-small);
+  }
+  .admin-table thead th {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-ink);
+    background: var(--color-ground-deep);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-warm-grey);
+    white-space: nowrap;
+  }
+  .admin-table tbody td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-warm-rule);
+    vertical-align: top;
+  }
+  .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .admin-table tbody tr {
+    transition: background-color 150ms;
+  }
+  .admin-table tbody tr:hover {
+    background: color-mix(in oklab, var(--color-ground) 55%, white);
+  }
+  .admin-table :is(th, td):first-child {
+    padding-left: 1.5rem;
+  }
+  .admin-table :is(th, td):last-child {
+    padding-right: 1.5rem;
+  }
+
   .photo-wash {
     background: color-mix(in oklab, var(--color-accent) 5%, transparent);
     mix-blend-mode: multiply;

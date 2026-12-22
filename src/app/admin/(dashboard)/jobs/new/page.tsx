@@ -13,6 +13,8 @@ export default async function NewJobPage() {
     <>
       <PageHeader
         title="New job"
+        eyebrow="Jobs — New posting"
+        image="/photography/process-01.jpg"
         description="The URL is generated from the title and stays fixed after creation."
         actions={
           <Link href="/admin/jobs" className={btn.secondary}>

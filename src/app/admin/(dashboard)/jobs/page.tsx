@@ -8,12 +8,14 @@ import { SubmitButton } from "../../_components/ConfirmButton";
 import {
   btn,
   DatabaseError,
+  EmptyState,
   formatDate,
   Notice,
   PageHeader,
   Panel,
   StatusBadge,
 } from "../../_components/ui";
+import { AdminIcon } from "../../_components/AdminIcons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Jobs" };
@@ -29,9 +31,12 @@ export default async function AdminJobsPage({
   const header = (
     <PageHeader
       title="Jobs"
+      eyebrow="02 — Hiring"
+      image="/photography/svc-janitorial.jpg"
       description="Open jobs are listed on /careers. Drafts and closed jobs are hidden."
       actions={
         <Link href="/admin/jobs/new" className={btn.primary}>
+          <AdminIcon name="plus" className="h-4 w-4" />
           New job
         </Link>
       }
@@ -54,17 +59,28 @@ export default async function AdminJobsPage({
     <>
       {header}
       {params.deleted && <Notice>Job deleted. Its applications were kept as general applications.</Notice>}
+      {typeof params.updated === "string" && (
+        <Notice>
+          <strong className="font-semibold">Status updated.</strong>{" "}
+          {params.updated === "open"
+            ? "The job is now live on the careers page."
+            : "The job is no longer listed on the careers page."}
+        </Notice>
+      )}
 
-      <Panel>
+      <Panel title={`${jobs.length} ${jobs.length === 1 ? "job" : "jobs"}`} flush>
         {jobs.length === 0 ? (
-          <p className="text-small text-warm-grey">
-            No jobs yet. <Link href="/admin/jobs/new" className={btn.link}>Create the first one</Link>.
-          </p>
+          <div className="p-5 md:p-6">
+            <EmptyState image="/photography/process-01.jpg" title="No jobs posted yet">
+              Post the first opening and it will appear on the careers page as soon as it is open.{" "}
+              <Link href="/admin/jobs/new" className={btn.link}>Create a job</Link>
+            </EmptyState>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-small">
-              <thead className="text-warm-grey">
-                <tr className="border-b border-warm-rule">
+          <div className="relative overflow-x-auto">
+            <table className="admin-table">
+              <thead>
+                <tr>
                   <th className="py-2 pr-4 font-medium">Title</th>
                   <th className="py-2 pr-4 font-medium">Type</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
@@ -75,25 +91,25 @@ export default async function AdminJobsPage({
               </thead>
               <tbody>
                 {jobs.map((job) => (
-                  <tr key={job.id} className="border-b border-warm-rule align-top last:border-0">
-                    <td className="py-3 pr-4">
-                      <Link href={`/admin/jobs/${job.id}`} className="font-medium underline underline-offset-4">
+                  <tr key={job.id}>
+                    <td>
+                      <Link href={`/admin/jobs/${job.id}`} className="font-medium hover:text-accent-deep">
                         {job.title}
                       </Link>
-                      <span className="block text-[0.8125rem] text-warm-grey">/careers/{job.slug}</span>
+                      <span className="mt-0.5 block font-mono text-[0.75rem] text-warm-grey">/careers/{job.slug}</span>
                     </td>
-                    <td className="py-3 pr-4">{employmentTypeLabel(job.employment_type)}</td>
-                    <td className="py-3 pr-4">
+                    <td>{employmentTypeLabel(job.employment_type)}</td>
+                    <td>
                       <StatusBadge status={job.status} />
                     </td>
-                    <td className="py-3 pr-4">
+                    <td>
                       <Link href={`/admin/applications?job=${job.id}`} className="underline underline-offset-4">
                         {job.application_count}
                       </Link>
                       {job.new_count > 0 && <span className="text-warm-grey"> ({job.new_count} new)</span>}
                     </td>
-                    <td className="py-3 pr-4">{formatDate(job.updated_at)}</td>
-                    <td className="py-3">
+                    <td>{formatDate(job.updated_at)}</td>
+                    <td>
                       <form action={changeJobStatus} className="flex gap-2">
                         <input type="hidden" name="id" value={job.id} />
                         <label htmlFor={`status-${job.id}`} className="sr-only">
@@ -103,7 +119,7 @@ export default async function AdminJobsPage({
                           id={`status-${job.id}`}
                           name="status"
                           defaultValue={job.status}
-                          className="border border-warm-rule bg-ground px-2 py-1"
+                          className="border border-ink/25 bg-white px-2 py-1.5 text-small"
                         >
                           {jobStatuses.map((s) => (
                             <option key={s.value} value={s.value}>
@@ -111,7 +127,7 @@ export default async function AdminJobsPage({
                             </option>
                           ))}
                         </select>
-                        <SubmitButton className={btn.secondary} pendingLabel="…">
+                        <SubmitButton className={`${btn.secondary} px-3 py-1.5`} pendingLabel="…">
                           Update
                         </SubmitButton>
                       </form>

@@ -8,6 +8,7 @@ import { listJobOptions } from "@/lib/data/jobs";
 import {
   btn,
   DatabaseError,
+  EmptyState,
   formatDate,
   input,
   Notice,
@@ -16,6 +17,7 @@ import {
   Panel,
   StatusBadge,
 } from "../../_components/ui";
+import { AdminIcon } from "../../_components/AdminIcons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Applications" };
@@ -59,18 +61,22 @@ export default async function AdminApplicationsPage({
     <>
       <PageHeader
         title="Applications"
+        eyebrow="03 — Applicants"
+        image="/photography/process-02.jpg"
+        description="Everyone who applied through the careers page, newest first."
         actions={
           <a href={`/api/admin/applications/export${qs({})}`} className={btn.secondary}>
+            <AdminIcon name="download" className="h-4 w-4" />
             Export CSV
           </a>
         }
       />
       {params.deleted && <Notice>Application deleted.</Notice>}
 
-      <Panel className="mb-6">
+      <Panel title="Filter" className="mb-6">
         <form method="get" className="grid gap-4 md:grid-cols-[1fr_1fr_2fr_auto] md:items-end">
           <div>
-            <label htmlFor="f-job" className="block text-small font-medium">
+            <label htmlFor="f-job" className="block font-mono text-[0.8125rem]">
               Position
             </label>
             <select id="f-job" name="job" defaultValue={filters.job ?? ""} className={`mt-2 ${input}`}>
@@ -85,7 +91,7 @@ export default async function AdminApplicationsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="f-status" className="block text-small font-medium">
+            <label htmlFor="f-status" className="block font-mono text-[0.8125rem]">
               Status
             </label>
             <select
@@ -103,7 +109,7 @@ export default async function AdminApplicationsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="f-q" className="block text-small font-medium">
+            <label htmlFor="f-q" className="block font-mono text-[0.8125rem]">
               Search name, email or phone
             </label>
             <input
@@ -125,14 +131,18 @@ export default async function AdminApplicationsPage({
         </form>
       </Panel>
 
-      <Panel>
+      <Panel title={`${data.total} ${data.total === 1 ? "application" : "applications"}`} flush>
         {data.rows.length === 0 ? (
-          <p className="text-small text-warm-grey">No applications match these filters.</p>
+          <div className="p-5 md:p-6">
+            <EmptyState image="/photography/res-bedroom.jpg" title="No applications match">
+              Try another position or status, or reset the filters.
+            </EmptyState>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-small">
-              <thead className="text-warm-grey">
-                <tr className="border-b border-warm-rule">
+          <div className="relative overflow-x-auto">
+            <table className="admin-table">
+              <thead>
+                <tr>
                   <th className="py-2 pr-4 font-medium">Name</th>
                   <th className="py-2 pr-4 font-medium">Position</th>
                   <th className="py-2 pr-4 font-medium">City</th>
@@ -144,38 +154,40 @@ export default async function AdminApplicationsPage({
               </thead>
               <tbody>
                 {data.rows.map((a) => (
-                  <tr key={a.id} className="border-b border-warm-rule align-top last:border-0">
-                    <td className="py-3 pr-4">
+                  <tr key={a.id}>
+                    <td>
                       <Link
                         href={`/admin/applications/${a.id}`}
-                        className="font-medium underline underline-offset-4"
+                        className="font-medium hover:text-accent-deep"
                       >
                         {a.first_name} {a.last_name}
                       </Link>
                     </td>
-                    <td className="py-3 pr-4">{a.job_title ?? "General application"}</td>
-                    <td className="py-3 pr-4">{a.city}</td>
-                    <td className="py-3 pr-4">
+                    <td>{a.job_title ?? "General application"}</td>
+                    <td>{a.city}</td>
+                    <td>
                       <span className="block">{a.email}</span>
-                      <span className="block text-warm-grey">{a.phone}</span>
+                      <span className="block font-mono text-[0.75rem] text-warm-grey">{a.phone}</span>
                     </td>
-                    <td className="py-3 pr-4">{a.resume_count > 0 ? "Yes" : "—"}</td>
-                    <td className="py-3 pr-4">
+                    <td>{a.resume_count > 0 ? "Yes" : "—"}</td>
+                    <td>
                       <StatusBadge status={a.status} label={labelFor(applicationStatuses, a.status)} />
                     </td>
-                    <td className="py-3">{formatDate(a.created_at, true)}</td>
+                    <td className="whitespace-nowrap text-warm-grey">{formatDate(a.created_at, true)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+        <div className="px-5 pb-5 md:px-6">
         <Pagination
           page={filters.page}
           pageSize={PAGE_SIZE}
           total={data.total}
           hrefFor={(page) => `/admin/applications${qs({ page })}`}
         />
+        </div>
       </Panel>
     </>
   );

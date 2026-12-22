@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   availabilityOptions,
   desiredHoursOptions,
@@ -25,7 +25,7 @@ import { Icon } from "./Icons";
 const fieldClass = (error?: string) =>
   cn(
     "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
-    error ? "border-accent-deep" : "border-warm-rule focus:border-accent-deep",
+    error ? "border-danger" : "border-warm-rule focus:border-accent-deep",
   );
 
 const ERROR_ORDER = [
@@ -56,6 +56,14 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const sentRef = useRef<HTMLDivElement>(null);
+
+  // Bring the confirmation into view (below the sticky header) and announce it.
+  useEffect(() => {
+    if (state !== "sent") return;
+    sentRef.current?.scrollIntoView({ block: "start" });
+    sentRef.current?.focus({ preventScroll: true });
+  }, [state]);
   const [firstName, setFirstName] = useState("");
 
   function clientChecks(form: HTMLFormElement): Record<string, string> {
@@ -143,8 +151,13 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
 
   if (state === "sent") {
     return (
-      <div className="border-t border-accent pt-10" role="status">
-        <p className="text-eyebrow uppercase text-warm-grey">Application received</p>
+      <div ref={sentRef} tabIndex={-1} className="scroll-mt-28 border-t-[3px] border-success bg-success-bg p-6 outline-none md:p-10" role="status">
+        <p className="flex items-center gap-4 font-medium text-success">
+          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </span>
+          Submitted successfully. Application received.
+        </p>
         <h2 className="mt-6 font-display text-display-m">
           Thank you{firstName ? `, ${firstName}` : ""}. Your application is with us.
         </h2>
@@ -163,10 +176,8 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
 
   const err = (name: string) =>
     errors[name] ? (
-      <p id={`${fid(name)}-error`} className="mt-2 text-small text-ink">
-        <span aria-hidden="true" className="mr-2 text-accent-deep">
-          —
-        </span>
+      <p id={`${fid(name)}-error`} className="field-error mt-2 text-small font-medium">
+        <span aria-hidden="true" className="mr-1.5 inline-flex h-4 w-4 -translate-y-px items-center justify-center rounded-full bg-danger align-middle font-mono text-[0.6875rem] font-semibold leading-none text-white">!</span>
         {errors[name]}
       </p>
     ) : null;
@@ -221,7 +232,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
   const yesNo = (name: string, question: string) => (
     <fieldset aria-describedby={described(name)} className="min-w-0">
       <legend className="text-small font-medium">{question}</legend>
-      <div className="mt-3 flex gap-px bg-warm-rule">
+      <div className="mt-3 flex gap-px bg-warm-rule" data-invalid={errors[name] ? "" : undefined}>
         {[
           ["yes", "Yes"],
           ["no", "No"],
@@ -284,7 +295,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="mb-10 border-l-2 border-accent-deep pl-4 outline-none"
+          className="mb-10 border-l-[3px] border-danger bg-danger-bg py-4 pl-4 pr-4 outline-none"
         >
           <p className="text-body font-medium text-ink">{message}</p>
           {errorList.length > 0 && (
@@ -331,7 +342,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
             <fieldset id={fid("availability")} tabIndex={-1} aria-describedby={described("availability")} className="min-w-0 outline-none">
               <legend className="text-small font-medium">When are you available to work?</legend>
               <p className="mt-1 text-small text-warm-grey">Choose all that apply.</p>
-              <div className="mt-3 grid gap-px bg-warm-rule sm:grid-cols-2">
+              <div className="mt-3 grid gap-px bg-warm-rule sm:grid-cols-2" data-invalid={errors.availability ? "" : undefined}>
                 {availabilityOptions.map((o) => (
                   <label
                     key={o.value}

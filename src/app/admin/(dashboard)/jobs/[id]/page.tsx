@@ -41,6 +41,7 @@ export default async function EditJobPage({
     <>
       <PageHeader
         title={job.title}
+        eyebrow="Jobs — Edit posting"
         description={
           <>
             <StatusBadge status={job.status} /> · /careers/{job.slug} · created{" "}
@@ -64,10 +65,36 @@ export default async function EditJobPage({
           </>
         }
       />
-      {sp.saved && <Notice>Saved.</Notice>}
+      {sp.saved === "created" && (
+        <Notice>
+          <strong className="font-semibold">Job posted successfully.</strong>{" "}
+          {job.status === "open" ? (
+            <>
+              It is live on the careers page.{" "}
+              <Link href={`/careers/${job.slug}`} target="_blank" className={btn.link}>
+                View it
+              </Link>
+            </>
+          ) : (
+            "It is saved as a draft. Set the status to Open when it is ready to publish."
+          )}
+        </Notice>
+      )}
+      {sp.saved === "1" && (
+        <Notice>
+          <strong className="font-semibold">Changes saved successfully.</strong>{" "}
+          {job.status === "open" ? "The careers page is up to date." : null}
+        </Notice>
+      )}
+      {sp.incomplete && (
+        <Notice tone="warn">
+          <strong className="font-semibold">This job is not complete yet, so it was not published.</strong>{" "}
+          Fill in the fields marked in red, set the status to Open and save.
+        </Notice>
+      )}
 
       <Panel>
-        <JobForm job={job} />
+        <JobForm job={job} highlightMissing={Boolean(sp.incomplete)} />
       </Panel>
 
       <Panel title="Danger zone" className="mt-8">

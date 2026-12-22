@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 
 /** Admin shell root. No marketing header/footer here. */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-ground-deep font-sans text-ink">{children}</div>;
+  return <div className="min-h-screen bg-ground font-sans text-ink">{children}</div>;
 }

@@ -14,9 +14,9 @@ import {
 } from "@/lib/auth";
 import { deleteApplication, updateApplication } from "@/lib/data/applications";
 import { estimateStatuses, type EstimateStatus, updateEstimate } from "@/lib/data/estimates";
-import { createJob, deleteJob, setJobStatus, updateJob } from "@/lib/data/jobs";
+import { createJob, deleteJob, getJob, setJobStatus, updateJob } from "@/lib/data/jobs";
 import { isUuid } from "@/lib/db";
-import { jobFormSchema, jobStatuses, type JobStatus } from "@/lib/jobs";
+import { jobFormSchema, jobStatuses, missingToPublish, type JobStatus } from "@/lib/jobs";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
@@ -96,10 +96,11 @@ export async function saveJob(_prev: JobFormState, formData: FormData): Promise<
       const key = String(issue.path[0] ?? "form");
       if (!errors[key]) errors[key] = issue.message;
     }
-    return { errors, message: "Some fields need another look." };
+    return { errors, message: "Some fields are incomplete. They are marked in red." };
   }
 
   let savedId: string;
+  const created = !id;
   if (id) {
     const job = await updateJob(id, parsed.data);
     if (!job) return { message: "That job no longer exists." };
@@ -110,7 +111,7 @@ export async function saveJob(_prev: JobFormState, formData: FormData): Promise<
 
   revalidatePath("/careers", "layout");
   revalidatePath("/admin", "layout");
-  redirect(`/admin/jobs/${savedId}?saved=1`);
+  redirect(`/admin/jobs/${savedId}?saved=${created ? "created" : "1"}`);
 }
 
 export async function changeJobStatus(formData: FormData) {
@@ -118,9 +119,16 @@ export async function changeJobStatus(formData: FormData) {
   const id = str(formData, "id");
   const status = str(formData, "status") as JobStatus;
   if (!isUuid(id) || !jobStatuses.some((s) => s.value === status)) return;
+  if (status === "open") {
+    // Publishing from the list must meet the same bar as the form.
+    const job = await getJob(id);
+    if (!job) redirect("/admin/jobs");
+    if (Object.keys(missingToPublish(job)).length > 0) redirect(`/admin/jobs/${id}?incomplete=1`);
+  }
   await setJobStatus(id, status);
   revalidatePath("/careers", "layout");
   revalidatePath("/admin", "layout");
+  redirect(`/admin/jobs?updated=${encodeURIComponent(status)}`);
 }
 
 export async function removeJob(formData: FormData) {
@@ -163,4 +171,12 @@ export async function saveEstimate(formData: FormData) {
   if (!isUuid(id) || !estimateStatuses.some((s) => s.value === status)) return;
   await updateEstimate(id, status, str(formData, "adminNotes").slice(0, 10_000));
   revalidatePath("/admin", "layout");
+  // Return to the same filtered page, with a confirmation.
+  const filter = str(formData, "filter");
+  const page = Number.parseInt(str(formData, "page"), 10);
+  const sp = new URLSearchParams();
+  if (estimateStatuses.some((s) => s.value === filter)) sp.set("status", filter);
+  if (page > 1) sp.set("page", String(page));
+  sp.set("saved", id);
+  redirect(`/admin/estimates?${sp}#estimate-${id}`);
 }

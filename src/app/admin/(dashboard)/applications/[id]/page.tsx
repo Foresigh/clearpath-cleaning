@@ -91,6 +91,7 @@ export default async function ApplicationDetailPage({
     <>
       <PageHeader
         title={`${app.first_name} ${app.last_name}`}
+        eyebrow="Applications — Applicant"
         description={<StatusBadge status={app.status} label={labelFor(applicationStatuses, app.status)} />}
         actions={
           <Link href="/admin/applications" className={btn.secondary}>
