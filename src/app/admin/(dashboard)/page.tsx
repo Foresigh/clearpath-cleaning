@@ -99,7 +99,7 @@ export default async function AdminOverviewPage() {
   return (
     <>
       {/* Banner: floor care on loop. */}
-      <section className="relative isolate mb-8 overflow-hidden bg-brand text-white">
+      <section className="relative isolate mb-8 overflow-hidden rounded-[1.375rem] bg-brand text-white">
         <AmbientVideo
           src="/video/admin-floor-care.mp4"
           poster="/video/admin-floor-care-poster.jpg"
@@ -107,13 +107,14 @@ export default async function AdminOverviewPage() {
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-brand via-brand/85 to-brand/20" />
         <div className="flex min-h-[16rem] flex-col justify-end px-6 pb-8 pt-12 md:px-10 md:pb-10">
-          <p className="font-mono text-[0.8125rem] text-accent-light">Overview · {date}</p>
-          <h1 className="mt-3 font-display text-[2.5rem] font-semibold leading-[1.02] md:text-[3.25rem]">
-            {greeting}.
+          <p className="label-caps text-[0.75rem] text-accent-light">Overview · {date}</p>
+          <h1 className="mt-3 font-display text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.035em] md:text-[3.25rem]">
+            {greeting.split(" ")[0]}{" "}
+            <span className="serif-accent text-accent-light">{greeting.split(" ").slice(1).join(" ")}.</span>
           </h1>
           <p className="mt-3 max-w-xl text-body text-on-dark">{summary}</p>
           <div className="mt-6 flex flex-wrap gap-3 pr-12">
-            <Link href="/admin/jobs/new" className={btn.light}>
+            <Link href="/admin/jobs/new" className={btn.primary}>
               <AdminIcon name="plus" className="h-4 w-4" />
               Post a job
             </Link>
@@ -133,25 +134,25 @@ export default async function AdminOverviewPage() {
           <li key={s.label}>
             <Link
               href={s.href}
-              className="group relative flex h-full flex-col border border-warm-rule bg-white p-4 transition-colors hover:border-ink sm:p-5"
+              className="lift group relative flex h-full flex-col rounded-[1.125rem] border border-[#dfe8ee] bg-white p-4 transition-colors hover:border-[#9fd6cf] sm:p-5"
             >
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100"
               />
               <span className="flex items-start justify-between">
-                <span className="flex h-10 w-10 items-center justify-center border border-ink/15 bg-ground text-accent">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-mint text-accent">
                   <AdminIcon name={s.icon} className="h-5 w-5" />
                 </span>
-                <span aria-hidden="true" className="font-mono text-[0.6875rem] text-warm-grey">
+                <span aria-hidden="true" className="text-[0.6875rem] font-semibold text-warm-grey">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </span>
-              <span className="mt-5 block font-display text-[2.25rem] font-semibold leading-none sm:mt-6 sm:text-[2.75rem]">
+              <span className="mt-5 block font-display text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] sm:mt-6 sm:text-[2.75rem]">
                 {s.value}
               </span>
               <span className="mt-2 block text-small font-medium">{s.label}</span>
-              <span className="mt-auto flex items-center justify-between gap-2 pt-4 font-mono text-[0.75rem] text-warm-grey">
+              <span className="mt-auto flex items-center justify-between gap-2 pt-4 text-[0.75rem] text-warm-grey">
                 {s.note}
                 <AdminIcon
                   name="arrow"
@@ -235,7 +236,7 @@ export default async function AdminOverviewPage() {
                   <li key={e.id}>
                     <Link
                       href="/admin/estimates?status=new"
-                      className="flex items-start justify-between gap-4 px-5 py-4 transition-colors hover:bg-ground md:px-6"
+                      className="flex items-start justify-between gap-4 px-5 py-4 transition-colors hover:bg-[#f6fafb] md:px-6"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-small font-medium">{e.name}</span>
@@ -243,7 +244,7 @@ export default async function AdminOverviewPage() {
                           {optionLabel(propertyTypes, e.property_type)}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[0.75rem] text-warm-grey">
+                      <span className="shrink-0 text-[0.75rem] text-warm-grey">
                         {formatDate(e.created_at)}
                       </span>
                     </Link>
@@ -262,7 +263,7 @@ export default async function AdminOverviewPage() {
                 key={c.href}
                 href={c.href}
                 target="_blank"
-                className="group relative block aspect-[16/9] overflow-hidden bg-brand"
+                className="group relative block aspect-[16/9] overflow-hidden rounded-[1.125rem] bg-brand"
               >
                 <Image
                   src={c.image}
@@ -274,7 +275,7 @@ export default async function AdminOverviewPage() {
                 <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-brand/90 via-brand/30 to-transparent" />
                 <span className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
                   <span>
-                    <span className="block font-mono text-[0.6875rem] text-accent-light">{c.note}</span>
+                    <span className="block text-[0.6875rem] font-semibold text-accent-light">{c.note}</span>
                     <span className="block text-small font-medium">{c.label}</span>
                   </span>
                   <AdminIcon name="website" className="h-4 w-4 shrink-0" />

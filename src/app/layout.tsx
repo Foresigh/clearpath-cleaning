@@ -1,33 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Instrument_Serif } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
 
 /**
- * next/font downloads and self-hosts the IBM Plex family at build time and
- * applies font-display: swap, so there is no third-party request and no
- * layout shift. Condensed sets the headings, Sans the reading text, Mono the
- * drawing-style labels. Only the weights the design uses are pulled.
+ * next/font downloads and self-hosts the fonts at build time with
+ * font-display: swap, so there is no third-party request and no layout shift.
+ * Bricolage Grotesque sets the headings, Inter the reading text, and Instrument
+ * Serif italic the one accent word in a heading.
  */
-const plexCondensed = IBM_Plex_Sans_Condensed({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-plex-condensed",
-  weight: ["500", "600"],
+  variable: "--font-bricolage",
+  axes: ["opsz"],
 });
 
-const plexSans = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-plex-sans",
-  weight: ["400", "500", "600"],
+  variable: "--font-inter",
 });
 
-const plexMono = IBM_Plex_Mono({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-plex-mono",
-  weight: ["400", "500"],
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: "italic",
 });
 
 const defaultDescription = `Professional commercial and residential cleaning and facility care for businesses, property managers and homeowners throughout the ${site.metro}.`;
@@ -59,13 +59,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#edf0f3",
+  themeColor: "#0b1f33",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plexCondensed.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${inter.variable} ${instrumentSerif.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Scroll reveals start at opacity 0 in the server HTML. Without
             JavaScript they would never run, so show everything instead. */}

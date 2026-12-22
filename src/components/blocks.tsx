@@ -17,20 +17,27 @@ export function StandardBar({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
     <div
       className={cn(
-        "border-y px-(--spacing-gutter) py-8 md:py-10",
-        dark ? "border-on-dark/15 bg-brand text-on-dark" : "border-warm-rule bg-ground text-ink",
+        "px-(--spacing-gutter) py-10 md:py-12",
+        dark ? "bg-brand text-on-dark" : "bg-ground-deep text-ink",
       )}
     >
       <h2 className="sr-only">{standard.heading}</h2>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-8 xl:grid-cols-6">
+      <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {standard.commitments.map((item) => (
           <li key={item.title} className="flex items-start gap-3">
-            <Icon
-              name={item.icon}
-              className={cn("mt-0.5 h-5 w-5 shrink-0", dark ? "text-accent-light" : "text-accent-deep")}
-            />
+            <span
+              className={cn(
+                "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                dark ? "bg-white/10" : "bg-white",
+              )}
+            >
+              <Icon
+                name={item.icon}
+                className={cn("h-5 w-5", dark ? "text-accent-light" : "text-accent")}
+              />
+            </span>
             <div>
-              <p className="text-small font-medium leading-snug">{item.title}</p>
+              <p className="text-small font-semibold leading-snug">{item.title}</p>
               <p
                 className={cn(
                   "mt-1 text-[0.8125rem] leading-snug",
@@ -47,7 +54,7 @@ export function StandardBar({ tone = "light" }: { tone?: "light" | "dark" }) {
   );
 }
 
-/** A plain hairline-dash list, used for every service list on the site. */
+/** A checked list, used for every service list on the site. */
 export function DashList({
   items,
   tone = "light",
@@ -62,7 +69,7 @@ export function DashList({
   return (
     <ul
       className={cn(
-        "grid gap-x-10 gap-y-4",
+        "grid gap-x-10 gap-y-3.5",
         columns === 2 && "sm:grid-cols-2",
         tone === "dark" ? "text-on-dark" : "text-ink",
         className,
@@ -70,7 +77,14 @@ export function DashList({
     >
       {items.map((item) => (
         <li key={item} className="flex gap-3 text-body">
-          <span aria-hidden="true" className="mt-3 h-px w-3 shrink-0 bg-accent" />
+          <Icon
+            name="check"
+            strokeWidth={2.5}
+            className={cn(
+              "mt-[0.2em] h-[1.125rem] w-[1.125rem] shrink-0",
+              tone === "dark" ? "text-accent-light" : "text-accent",
+            )}
+          />
           {item}
         </li>
       ))}
@@ -142,7 +156,8 @@ export function CtaBand({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   PAGE HERO — the standard interior-page opener. Offset, never centered.
+   PAGE HERO — the standard interior-page opener: a pale panel, the label on
+   a node of the clear path, the heading set large.
    ───────────────────────────────────────────────────────────────────────────── */
 
 export function PageHero({
@@ -157,12 +172,18 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="px-(--spacing-gutter) pb-16 pt-16 md:pb-24 md:pt-28">
+    <section className="relative bg-ground-deep px-(--spacing-gutter) pb-16 pt-14 md:pb-24 md:pt-24">
       <Grid>
         <div className="col-span-4 md:col-span-7">
           <FadeUp>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <h1 className="mt-7 text-display-xl">{heading}</h1>
+            <Eyebrow className="inline-flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 rounded-full border-[3px] border-accent-bright bg-white"
+              />
+              {eyebrow}
+            </Eyebrow>
+            <h1 className="mt-6 text-display-xl font-extrabold">{heading}</h1>
           </FadeUp>
         </div>
         <div className="col-span-4 flex flex-col justify-end md:col-span-4 md:col-start-9">

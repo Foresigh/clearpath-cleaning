@@ -47,7 +47,7 @@ export default function ResidentialPage() {
         </div>
       </PageHero>
 
-      <section className="px-(--spacing-gutter) pb-(--spacing-section)">
+      <section className="relative -mt-10 px-(--spacing-gutter) pb-(--spacing-section) md:-mt-14">
         <FadeUp>
           <PhotoSlot
             ratio="16/9"

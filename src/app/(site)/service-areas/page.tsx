@@ -34,14 +34,14 @@ export default function ServiceAreasPage() {
         </h2>
         <Stagger
           as="ul"
-          className="mt-12 grid grid-cols-2 gap-px bg-on-dark/15 sm:grid-cols-3 lg:grid-cols-4"
+          className="mt-12 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
         >
           {site.serviceAreas.map((area) => (
-            <StaggerItem as="li" key={area} className="bg-brand p-6 md:p-8">
+            <StaggerItem as="li" key={area} className="rounded-(--radius-card) bg-white/[0.06] p-6 md:p-8">
               <span className="font-display text-display-s text-on-dark">{area}</span>
             </StaggerItem>
           ))}
-          <StaggerItem as="li" className="bg-brand p-6 md:p-8">
+          <StaggerItem as="li" className="rounded-(--radius-card) bg-white/[0.06] p-6 md:p-8">
             <span className="text-body text-on-dark-muted">
               And surrounding {site.metro} communities
             </span>

@@ -4,29 +4,29 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Dashboard primitives in the site's "Plan" language: ink rules, mono labels,
- * cobalt actions, white working surfaces on the cool ground.
+ * Dashboard primitives in the site's "Clear Path" language: rounded white
+ * cards on a pale ground, teal actions, Bricolage headings.
  */
 
 const base =
-  "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-small font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-small font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50";
 
 export const btn = {
   primary: `${base} bg-accent text-white hover:bg-accent-deep`,
-  secondary: `${base} border border-ink/80 bg-white text-ink hover:border-accent hover:text-accent-deep`,
-  danger: `${base} border border-red-700/50 bg-white text-red-800 hover:bg-red-50`,
+  secondary: `${base} border-[1.5px] border-line bg-white text-ink hover:border-accent hover:text-accent-deep`,
+  danger: `${base} border-[1.5px] border-red-700/40 bg-white text-red-800 hover:bg-red-50`,
   /** On dark photography/video. */
   light: `${base} bg-white text-ink hover:text-accent-deep`,
-  ghostLight: `${base} border border-white/60 text-white hover:border-white hover:bg-white/10`,
+  ghostLight: `${base} border border-white/40 bg-white/12 text-white backdrop-blur-sm hover:bg-white/22`,
   link: "text-small font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent",
 };
 
 export const input =
-  "w-full border border-ink/25 bg-white px-3 py-2.5 text-small text-ink transition-colors placeholder:text-warm-grey hover:border-ink/50 focus:border-accent";
+  "w-full rounded-[0.6875rem] border-[1.5px] border-[#c9d3dc] bg-[#f8fafb] px-3.5 py-2.5 text-small text-ink transition-colors placeholder:text-warm-grey hover:border-warm-grey/60 focus:border-accent focus:bg-white";
 
-/** Mono annotation label, as on the site's drawings. */
+/** Small field or column label. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("font-mono text-[0.75rem] text-warm-grey", className)}>{children}</span>;
+  return <span className={cn("text-[0.75rem] font-semibold text-warm-grey", className)}>{children}</span>;
 }
 
 export function PageHeader({
@@ -45,7 +45,7 @@ export function PageHeader({
 }) {
   if (image) {
     return (
-      <div className="relative mb-8 overflow-hidden bg-brand">
+      <div className="relative mb-8 overflow-hidden rounded-[1.375rem] bg-brand">
         <Image
           src={image}
           alt=""
@@ -57,10 +57,10 @@ export function PageHeader({
         <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-brand via-brand/90 to-brand/35" />
         <div className="relative flex min-h-[13.5rem] flex-col justify-end gap-6 px-5 pb-8 pt-14 md:px-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="font-mono text-[0.8125rem] text-accent-light">
+            <p className="label-caps text-[0.75rem] text-accent-light">
               {eyebrow ?? "Clear Path — Admin"}
             </p>
-            <h1 className="mt-3 font-display text-[2.25rem] font-semibold leading-[1.05] text-white md:text-[2.75rem]">
+            <h1 className="mt-3 font-display text-[2.25rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-white md:text-[2.75rem]">
               {title}
             </h1>
             {description && <p className="mt-3 text-small text-on-dark-muted">{description}</p>}
@@ -71,10 +71,10 @@ export function PageHeader({
     );
   }
   return (
-    <div className="mb-8 flex flex-col gap-4 border-b border-ink pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className="font-mono text-[0.8125rem] text-accent">{eyebrow}</p>}
-        <h1 className="mt-1 font-display text-[2.25rem] font-semibold leading-tight">{title}</h1>
+        {eyebrow && <p className="label-caps text-[0.75rem] text-accent">{eyebrow}</p>}
+        <h1 className="mt-1.5 font-display text-[2.25rem] font-extrabold leading-tight tracking-[-0.03em]">{title}</h1>
         {description && <p className="mt-2 text-small text-warm-grey">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
@@ -98,10 +98,10 @@ export function Panel({
   flush?: boolean;
 }) {
   return (
-    <section className={cn("border border-warm-rule bg-white", className)}>
+    <section className={cn("overflow-hidden rounded-[1.25rem] border border-[#dfe8ee] bg-white", className)}>
       {title && (
-        <div className="flex items-center justify-between gap-4 border-b border-warm-rule px-5 py-3.5 md:px-6">
-          <h2 className="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.06em] text-ink">
+        <div className="flex items-center justify-between gap-4 border-b border-warm-rule px-5 py-4 md:px-6">
+          <h2 className="font-display text-[1.125rem] font-bold tracking-[-0.015em] text-ink">
             {title}
           </h2>
           {action}
@@ -113,23 +113,23 @@ export function Panel({
 }
 
 const badgeTones: Record<string, string> = {
-  new: "border-amber-300 bg-amber-50 text-amber-900",
-  open: "border-emerald-300 bg-emerald-50 text-emerald-900",
-  reviewing: "border-sky-300 bg-sky-50 text-sky-900",
-  interview: "border-indigo-300 bg-indigo-50 text-indigo-900",
-  offer: "border-violet-300 bg-violet-50 text-violet-900",
-  hired: "border-emerald-300 bg-emerald-50 text-emerald-900",
-  contacted: "border-sky-300 bg-sky-50 text-sky-900",
-  rejected: "border-stone-300 bg-stone-100 text-stone-800",
-  closed: "border-stone-300 bg-stone-100 text-stone-800",
-  draft: "border-stone-300 bg-white text-stone-700",
+  new: "bg-mint text-accent-deep",
+  open: "bg-mint text-accent-deep",
+  reviewing: "bg-amber-50 text-amber-800",
+  interview: "bg-sky-50 text-sky-800",
+  offer: "bg-violet-50 text-violet-800",
+  hired: "bg-emerald-50 text-emerald-800",
+  contacted: "bg-sky-50 text-sky-800",
+  rejected: "bg-stone-100 text-stone-700",
+  closed: "bg-stone-100 text-stone-700",
+  draft: "bg-stone-100 text-stone-700",
 };
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono text-[0.75rem] capitalize",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.75rem] font-semibold capitalize",
         badgeTones[status] ?? badgeTones.draft,
       )}
     >
@@ -151,16 +151,16 @@ export function Notice({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "mb-6 flex items-start gap-3 border-l-[3px] px-4 py-3.5 text-small",
-        tone === "ok" && "border-success bg-success-bg text-ink",
-        tone === "warn" && "border-amber-500 bg-amber-50 text-ink",
-        tone === "error" && "border-danger bg-danger-bg text-ink",
+        "mb-6 flex items-start gap-3 rounded-[0.875rem] border px-4 py-3.5 text-small",
+        tone === "ok" && "border-[#abefc6] bg-success-bg text-ink",
+        tone === "warn" && "border-amber-200 bg-amber-50 text-ink",
+        tone === "error" && "border-[#f4c7c3] bg-danger-bg text-ink",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[0.75rem] font-semibold text-white",
+          "mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.75rem] font-bold text-white",
           tone === "ok" && "bg-success",
           tone === "warn" && "bg-amber-600",
           tone === "error" && "bg-danger",
@@ -191,11 +191,11 @@ export function EmptyState({
 }) {
   return (
     <div className="grid items-center gap-6 sm:grid-cols-[11rem_1fr]">
-      <div className="relative aspect-[4/3] overflow-hidden border border-warm-rule">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[0.875rem]">
         <Image src={image} alt="" fill sizes="11rem" className="photo-grade object-cover" />
       </div>
       <div>
-        <p className="font-display text-[1.25rem] font-semibold">{title}</p>
+        <p className="font-display text-[1.25rem] font-bold tracking-[-0.015em]">{title}</p>
         {children && <div className="mt-2 text-small text-warm-grey">{children}</div>}
       </div>
     </div>

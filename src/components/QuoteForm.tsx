@@ -235,7 +235,7 @@ export function QuoteForm() {
             <p className="mt-4 text-body text-warm-grey">Choose as many as apply.</p>
             {errors.services && <FieldError id="services-error">{errors.services}</FieldError>}
             <div
-              className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2"
+              className="mt-10 grid gap-2.5 sm:grid-cols-2"
               aria-describedby={errors.services ? "services-error" : undefined}
               data-invalid={errors.services ? "" : undefined}
             >
@@ -245,8 +245,8 @@ export function QuoteForm() {
                   <label
                     key={option.value}
                     className={cn(
-                      "flex cursor-pointer items-center gap-4 bg-ground p-5 transition-colors duration-300 hover:bg-ground-deep",
-                      checked && "bg-ground-deep",
+                      "flex cursor-pointer items-center gap-4 rounded-[0.875rem] border-[1.5px] border-line bg-white p-5 transition-colors duration-300 hover:border-accent",
+                      checked && "border-accent bg-mint",
                     )}
                   >
                     <input
@@ -325,13 +325,13 @@ export function QuoteForm() {
                   rows={4}
                   value={draft.notes ?? ""}
                   onChange={(e) => set("notes", e.target.value)}
-                  className="mt-2 w-full border border-warm-rule bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300 focus:border-accent-deep"
+                  className="mt-2 w-full rounded-xl border-[1.5px] border-line bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300 focus:border-accent-deep"
                 />
               </div>
             </div>
 
             {serverError && (
-              <p role="alert" className="mt-8 border-l-[3px] border-danger bg-danger-bg p-4 text-small text-ink">
+              <p role="alert" className="mt-8 rounded-[0.875rem] border border-[#f4c7c3] bg-danger-bg p-4 text-small text-ink">
                 {serverError} You can always reach us at{" "}
                 <a href={site.phoneHref} className="link-underline font-medium">
                   {site.phone}
@@ -357,7 +357,7 @@ export function QuoteForm() {
           <button
             type="submit"
             disabled={state === "sending"}
-            className="inline-flex w-full items-center justify-center gap-2.5 bg-brand px-8 py-4 text-small font-medium text-ground transition-colors duration-500 hover:bg-brand-deep disabled:opacity-45 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-(--radius-control) bg-accent px-8 py-4 text-small font-semibold text-white transition-colors duration-300 hover:bg-accent-deep disabled:opacity-45 sm:w-auto"
           >
             {step < STEPS.length - 1
               ? "Continue"
@@ -402,15 +402,15 @@ function ChoiceStep({
       <p className="mt-4 text-body text-warm-grey">{help}</p>
       {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      <div className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2" data-invalid={error ? "" : undefined}>
+      <div className="mt-10 grid gap-2.5 rounded-[0.875rem] sm:grid-cols-2" data-invalid={error ? "" : undefined}>
         {options.map((option) => {
           const checked = value === option.value;
           return (
             <label
               key={option.value}
               className={cn(
-                "flex cursor-pointer items-start gap-4 bg-ground p-5 transition-colors duration-300 hover:bg-ground-deep",
-                checked && "bg-ground-deep",
+                "flex cursor-pointer items-start gap-4 rounded-[0.875rem] border-[1.5px] border-line bg-white p-5 transition-colors duration-300 hover:border-accent",
+                checked && "border-accent bg-mint",
               )}
             >
               <input
@@ -470,7 +470,7 @@ function TextField({
         aria-describedby={error ? errorId : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
+          "mt-2 w-full rounded-xl border-[1.5px] bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
           error ? "border-danger" : "border-warm-rule focus:border-accent-deep",
         )}
       />
@@ -496,7 +496,7 @@ function SentPanel({ name }: { name?: string }) {
     ref.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div ref={ref} tabIndex={-1} className="scroll-mt-28 border-t-[3px] border-success bg-success-bg p-6 outline-none md:p-10" role="status">
+    <div ref={ref} tabIndex={-1} className="scroll-mt-28 rounded-(--radius-card) border border-[#abefc6] bg-success-bg p-6 outline-none md:p-10" role="status">
       <p className="flex items-center gap-4 font-medium text-success">
         <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>

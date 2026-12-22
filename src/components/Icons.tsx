@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from "react";
 
 /**
- * Hairline line-icons at a single 1.25 stroke weight. Deliberately plain —
+ * Line icons at a single 1.75 stroke weight, round caps. Deliberately plain —
  * no badges, no ribbons, no seals. They read as marks, not clip-art.
  */
 
@@ -9,7 +9,7 @@ const base = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.25,
+  strokeWidth: 1.75,
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": true,
@@ -28,7 +28,22 @@ export type IconName =
   | "keys"
   | "calendar"
   | "clipboard"
-  | "arrow";
+  | "arrow"
+  | "pin"
+  | "phone"
+  | "check"
+  | "play"
+  | "pause"
+  | "church"
+  | "fitness"
+  | "apartment"
+  | "bank"
+  | "salon"
+  | "cart"
+  | "eye"
+  | "refresh"
+  | "alert"
+  | "mail";
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {
   const paths: Record<IconName, ReactNode> = {
@@ -99,6 +114,47 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
       </>
     ),
     arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+    pin: (
+      <>
+        <path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" />
+        <circle cx="12" cy="9" r="2.5" />
+      </>
+    ),
+    phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+    check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+    play: <path d="M8 5.5v13l10-6.5Z" fill="currentColor" />,
+    pause: <path d="M9 5.5v13M15 5.5v13" />,
+    church: <path d="M12 3v4M10 5h4M6 21v-8l6-4 6 4v8M10 21v-4h4v4" />,
+    fitness: <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />,
+    apartment: <path d="M4 21V4h10v17M14 9h6v12M7 8h2M7 12h2M7 16h2M17 13h.01M17 17h.01" />,
+    bank: <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18" />,
+    salon: (
+      <>
+        <circle cx="6" cy="6" r="3" />
+        <circle cx="6" cy="18" r="3" />
+        <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" />
+      </>
+    ),
+    cart: <path d="M3 4h2l2.4 11h10.8L20 8H6.2M9 20h.01M17 20h.01" />,
+    eye: (
+      <>
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.75" />
+      </>
+    ),
+    refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />,
+    alert: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5.5M12 16.5h.01" />
+      </>
+    ),
+    mail: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </>
+    ),
   };
 
   return (

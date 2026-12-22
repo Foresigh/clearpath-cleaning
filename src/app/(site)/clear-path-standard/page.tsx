@@ -26,13 +26,13 @@ export default function StandardPage() {
 
       <PageHero eyebrow={standard.heading} heading={standard.subheading} lede={standard.intro} />
 
-      <Section tone="recessed" labelledBy="commitments-heading">
+      <Section labelledBy="commitments-heading">
         <h2 id="commitments-heading" className="sr-only">
           Six core commitments
         </h2>
-        <Stagger as="ol" className="grid gap-px bg-warm-rule md:grid-cols-2 xl:grid-cols-3">
+        <Stagger as="ol" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {standard.commitments.map((item, i) => (
-            <StaggerItem as="li" key={item.title} className="bg-ground-deep p-8 md:p-12">
+            <StaggerItem as="li" key={item.title} className="rounded-(--radius-card) bg-ground-deep p-8 md:p-10">
               <div className="flex items-center gap-4">
                 <Icon name={item.icon} className="h-7 w-7 text-accent-deep" />
                 <span className="text-eyebrow uppercase text-accent-deep">

@@ -7,72 +7,82 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ── Palette — "Plan": drafting-paper grey, ink linework, one cobalt. ─────
-     Contrast ratios noted against the ground; all body text clears WCAG AA. */
-  --color-ground: #edf0f3;        /* drafting-paper grey                     */
-  --color-ground-deep: #f6f7f9;   /* sheet panels, form fields               */
-  --color-ink: #12161c;           /* linework and text — 15.9:1              */
-  --color-ink-soft: #2e3540;      /* reading text beside headings — 10.8:1   */
-  --color-brand: #12161c;         /* dark bands                              */
-  --color-brand-deep: #0e1116;    /* footer                                  */
-  --color-accent: #2348c9;        /* cobalt — rules, fills, CTAs; 6.5:1 text */
-  --color-accent-deep: #1b3aa6;   /* hover/pressed, text on sheets — 8.4:1   */
-  --color-accent-light: #8fa8ff;  /* cobalt text on the dark bands — 8.0:1   */
-  --color-warm-grey: #4a5361;     /* secondary text — 6.8:1                  */
-  --color-warm-rule: #c9d0d8;     /* hairline dividers, non-text             */
-  --color-on-dark: #e7ebf0;       /* body copy inside dark bands — 15.2:1    */
-  --color-on-dark-muted: #c8d2e6; /* secondary on ink 11.9:1, on cobalt 4.9:1 */
-  --color-on-accent: #dbe3ff;     /* secondary text on the cobalt band — 5.8:1 */
+  /* ── Palette — "Clear Path": white ground, deep navy, one teal. ──────────
+     Contrast ratios noted against white; all body text clears WCAG AA. */
+  --color-ground: #ffffff;        /* page ground                             */
+  --color-ground-deep: #f1f6f9;   /* alternate sections, panels, fields      */
+  --color-ink: #0b1f33;           /* headings and text — 16.7:1              */
+  --color-ink-soft: #1d3247;      /* reading text beside headings — 13.1:1   */
+  --color-brand: #0b1f33;         /* dark bands                              */
+  --color-brand-deep: #081828;    /* footer, admin sidebar                   */
+  --color-accent: #0b6f6c;        /* teal — CTAs, links, labels; 6.0:1 (5.5 on pale) */
+  --color-accent-deep: #085a58;   /* hover/pressed — 8.0:1                   */
+  --color-accent-light: #5fdccb;  /* teal on the navy bands — 10.0:1         */
+  --color-accent-bright: #14a89a; /* the path line, nodes; non-text          */
+  --color-mint: #e2f2ef;          /* icon tiles, selected options            */
+  --color-warm-grey: #4a5b6d;     /* secondary text — 7.0:1 (6.4 on pale)    */
+  --color-warm-rule: #dfe7ec;     /* hairline dividers, non-text             */
+  --color-line: #d5dfe6;          /* card and field borders, non-text        */
+  --color-on-dark: #e3ebf2;       /* body copy inside dark bands — 13.9:1    */
+  --color-on-dark-muted: #c9d6e2; /* secondary on navy — 11.3:1              */
+  --color-on-accent: #d7f3ef;     /* secondary text on the teal band — 5.1:1 */
 
-  /* Form states. Danger is 6.3:1 on white (text and the red box both pass);
-     success 5.6:1. */
+  /* Form states. Danger is 6.1:1 on its tint (text and the red box both pass);
+     success 5.4:1. */
   --color-danger: #b42318;
   --color-danger-bg: #fef3f2;
   --color-success: #067647;
   --color-success-bg: #ecfdf3;
 
   /* ── Type ───────────────────────────────────────────────────────────────
-     IBM Plex: condensed for headings, sans for reading, mono for labels. */
-  --font-display: var(--font-plex-condensed), "Arial Narrow", system-ui, sans-serif;
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
+     Bricolage Grotesque for headings, Inter for reading. Instrument Serif
+     italic is the accent word (".serif-accent"). Labels that used to be mono
+     now use Inter, so --font-mono points there too. */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Display scale — condensed, tight, set like drawing titles. */
-  --text-display-xl: clamp(2.875rem, 5.6vw, 5rem);
+  /* Display scale — heavy, tight, confident. */
+  --text-display-xl: clamp(2.75rem, 6vw, 5.5rem);
   --text-display-xl--line-height: 0.98;
-  --text-display-xl--letter-spacing: -0.02em;
-  --text-display-l: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-l: clamp(2.25rem, 4.4vw, 4rem);
   --text-display-l--line-height: 1.02;
-  --text-display-l--letter-spacing: -0.015em;
+  --text-display-l--letter-spacing: -0.035em;
   --text-display-m: clamp(1.75rem, 3vw, 2.5rem);
   --text-display-m--line-height: 1.08;
-  --text-display-m--letter-spacing: -0.012em;
+  --text-display-m--letter-spacing: -0.03em;
   --text-display-s: clamp(1.375rem, 2vw, 1.625rem);
   --text-display-s--line-height: 1.15;
-  --text-display-s--letter-spacing: -0.005em;
+  --text-display-s--letter-spacing: -0.02em;
 
-  /* Body scale — 17px base rising to 18px on wide screens. */
-  --text-lede: clamp(1.125rem, 1.3vw, 1.25rem);
-  --text-lede--line-height: 1.55;
-  --text-body: clamp(1.0625rem, 0.42vw + 0.96rem, 1.125rem);
-  --text-body--line-height: 1.6;
+  /* Body scale — 16.5px base rising to 17.5px on wide screens. */
+  --text-lede: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --text-lede--line-height: 1.6;
+  --text-body: clamp(1.03125rem, 0.3vw + 0.97rem, 1.09375rem);
+  --text-body--line-height: 1.65;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.55;
-  /* Labels are drawing annotations: mono, sentence case, no tracking. */
   --text-eyebrow: 0.8125rem;
   --text-eyebrow--line-height: 1.35;
   --text-eyebrow--letter-spacing: 0;
 
-  /* ── Motion — slow, understated, one curve throughout. ─────────────────── */
+  /* ── Radii ─────────────────────────────────────────────────────────────── */
+  --radius-card: 1.5rem;
+  --radius-panel: 1.75rem;
+  --radius-control: 0.875rem;
+
+  /* ── Motion — one calm curve throughout. ───────────────────────────────── */
   --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ── Rhythm ─────────────────────────────────────────────────────────────
-     Section padding 72–88px mobile → 120–160px desktop. */
-  --spacing-section: clamp(4.5rem, 9vw, 10rem);
+     Section padding 72px mobile → 104px desktop. */
+  --spacing-section: clamp(4.5rem, 8vw, 6.5rem);
   /* Side gutter. Fluid on small screens; on wide screens it grows so content
-     stops at a 75rem (1200px) column centred with white space either side.
+     stops at a 72.5rem (1160px) column centred with white space either side.
      Used only as horizontal padding, so 100% is the element's own width. */
-  --spacing-gutter: max(clamp(1.5rem, 6vw, 7.5rem), calc((100% - 75rem) / 2));
+  --spacing-gutter: max(clamp(1.25rem, 4vw, 2.5rem), calc((100% - 72.5rem) / 2));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -97,18 +107,19 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   p { text-wrap: pretty; }
 
-  /* Visible focus ring in cobalt, everywhere, always. */
+  /* Visible focus ring in teal, everywhere, always. */
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-accent-bright);
     outline-offset: 2px;
   }
-  /* On the dark and cobalt bands the ring switches to the light cobalt. */
+  /* On the navy and teal bands the ring switches to the light teal. */
   .bg-brand :focus-visible,
   .bg-brand-deep :focus-visible,
   .bg-accent :focus-visible {
@@ -141,9 +152,32 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
-  /* Every eyebrow-sized label is a drawing annotation, so it is always mono. */
-  .text-eyebrow {
-    font-family: var(--font-mono);
+  /* The accent word in a heading: Instrument Serif italic, a touch larger
+     so its x-height matches the grotesque around it. */
+  .serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+  }
+
+  /* Section label: small, bold, tracked caps in teal. */
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Cards that lift a little on hover. */
+  .lift {
+    transition: transform 350ms var(--ease-calm), box-shadow 350ms var(--ease-calm);
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 48px -20px rgb(11 31 51 / 0.3);
   }
 
   /* Animated accent underline on inline links. */
@@ -168,13 +202,13 @@
   }
   .media-zoom:hover img,
   .media-zoom:hover .media-zoom-target {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 
   /* ── Photo grade ────────────────────────────────────────────────────────
      Stock photography arrives from many photographers with many white
      balances. One light, neutral grade evens them out so they sit with the
-     cool drafting palette instead of fighting it. Tune it here and every
+     navy-and-teal palette instead of fighting it. Tune it here and every
      photo on the site follows. */
   .photo-grade {
     filter: saturate(0.88) contrast(1.02);
@@ -212,11 +246,11 @@
   }
   .admin-table thead th {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-warm-rule);
     background: var(--color-ground-deep);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-warm-grey);
     white-space: nowrap;
   }
@@ -232,13 +266,49 @@
     transition: background-color 150ms;
   }
   .admin-table tbody tr:hover {
-    background: color-mix(in oklab, var(--color-ground) 55%, white);
+    background: color-mix(in oklab, var(--color-ground-deep) 60%, white);
   }
   .admin-table :is(th, td):first-child {
     padding-left: 1.5rem;
   }
   .admin-table :is(th, td):last-child {
     padding-right: 1.5rem;
+  }
+
+  /* ── The clear path ────────────────────────────────────────────────────
+     On the homepage one teal line runs down the left of every section, and
+     each section label sits on a node of it. .pathed indents a section's
+     content to clear the line; .path-x is the line's own position. */
+  .pathed {
+    --off: 4.5rem;
+    padding-left: calc(var(--spacing-gutter) + var(--off));
+    padding-right: var(--spacing-gutter);
+  }
+  @media (max-width: 640px) {
+    .pathed {
+      --off: 2.375rem;
+    }
+  }
+  .path-x {
+    left: calc(var(--spacing-gutter) + 11px);
+  }
+  .path-node {
+    position: absolute;
+    z-index: 2;
+    left: calc(4px - var(--off));
+    top: 50%;
+    margin-top: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 3px solid var(--color-accent-bright);
+  }
+  .path-step-node {
+    position: absolute;
+    z-index: 2;
+    left: calc(-8px - var(--off));
+    top: 0;
   }
 
   .photo-wash {
@@ -280,7 +350,8 @@
   }
 
   .media-zoom:hover img,
-  .media-zoom:hover .media-zoom-target {
+  .media-zoom:hover .media-zoom-target,
+  .lift:hover {
     transform: none !important;
   }
 }

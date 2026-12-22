@@ -80,9 +80,10 @@ API routes: `/api/quote` (estimate requests), `/api/applications` (careers),
 
 ### The split-path decision
 
-The two audiences never share a page. The hero offers **For Your Home** and
-**For Your Business** above the fold (`src/components/SplitPath.tsx`), and each
-leads to a fully distinct landing experience. They share the shell — header,
+The two audiences never share a page. On the homepage, "Where does your path
+begin?" (`src/components/home/ServiceChooser.tsx`) asks **I manage a business or
+property** or **I want help at home** and shows that audience's services, and
+each leads on to a fully distinct landing page. They share the shell — header,
 footer, design system, quote form — and nothing else. The quote form reads the
 `?path=residential` / `?path=commercial` query parameter and preselects the
 property type accordingly, so the audience split survives into the funnel.
@@ -114,42 +115,68 @@ The whole visual system is one `@theme` block. Tailwind v4 generates utilities
 straight from it, so `--color-brand` becomes `bg-brand`, `text-brand`, and so on.
 Change a token and the entire site follows.
 
-The design direction is **"Plan"** — the site reads like an architect's drawing
-set: drafting-paper grey, ink linework, one cobalt accent, numbered sections,
-keyed lists and schedules.
+The design direction is **"Clear Path"**: a white ground, deep navy, one teal,
+and a single teal line, *the clear path*, that runs down the homepage. Every
+section label sits on a node of it, the process steps sit on it, and it ends in
+the sparkle from the logo (`src/components/home/PathRail.tsx`).
 
 ```
-Ground        #EDF0F3   drafting-paper grey
-Ground deep   #F6F7F9   sheet panels, form fields
-Ink           #12161C   linework and text                      15.9:1 on ground
-Ink soft      #2E3540   reading text beside headings           10.8:1 on ground
-Brand         #12161C   dark bands
-Brand deep    #0E1116   footer
-Accent        #2348C9   cobalt — rules, fills, CTAs, labels     6.5:1 on ground
-Accent deep   #1B3AA6   hover/pressed, text on sheets           8.3:1 on ground
-Accent light  #8FA8FF   cobalt TEXT on the dark bands           8.0:1 on ink
-On accent     #DBE3FF   secondary text on the cobalt band       5.8:1 on cobalt
-Warm grey     #4A5361   secondary text                          6.8:1 on ground
-Warm rule     #C9D0D8   hairline dividers (non-text)
+Ground        #FFFFFF   page ground
+Ground deep   #F1F6F9   alternate sections, panels, fields
+Ink           #0B1F33   headings and text                      16.7:1 on white
+Ink soft      #1D3247   reading text beside headings           13.1:1
+Brand         #0B1F33   navy bands, utility bar, footer
+Accent        #0B6F6C   teal — CTAs, links, labels              6.0:1 (5.5 on pale)
+Accent deep   #085A58   hover/pressed                           8.0:1
+Accent light  #5FDCCB   teal TEXT on navy                      10.0:1 on navy
+Accent bright #14A89A   the path line and nodes (non-text)
+Mint          #E2F2EF   icon tiles, selected options
+Warm grey     #4A5B6D   secondary text                          7.0:1 (6.4 on pale)
+Line          #D5DFE6   card and field borders (non-text)
 ```
 
-**Three cobalts, on purpose.** `#2348C9` clears AA as text on the light grounds
-but is only 2.5:1 on ink, and the light cobalt that fixes that is only 3.2:1 on
-the cobalt band. So text on ink uses `--color-accent-light` and text on the
-cobalt band uses `--color-on-accent`. See the accessibility section below.
+**Two teals for text.** `#0B6F6C` is the teal on light grounds; on navy, text
+uses `--color-accent-light`. See the accessibility section below.
 
-Type, the display/body scale, section rhythm (`--spacing-section`,
+Type, the display/body scale, radii, section rhythm (`--spacing-section`,
 `--spacing-gutter`), and the single motion curve (`--ease-calm`) are in the same
-block. Fonts are **IBM Plex Sans Condensed** (headings), **IBM Plex Sans**
-(reading text) and **IBM Plex Mono** (labels — every `text-eyebrow` element is
-mono), self-hosted by `next/font` with `font-display: swap` — no third-party
-request, no layout shift. To swap a family, change the import in
-`src/app/layout.tsx` and the `--font-display` / `--font-sans` / `--font-mono`
-tokens.
+block. Fonts are **Bricolage Grotesque** (headings), **Inter** (reading text and
+labels) and **Instrument Serif italic** for the one accent word in a heading
+(`.serif-accent`), self-hosted by `next/font` with `font-display: swap`, so
+there is no third-party request and no layout shift. To swap a family, change
+the import in `src/app/layout.tsx` and the `--font-*` tokens.
 
-The two homepage drawings (`src/components/Drawings.tsx`) are illustrative
-diagrams, captioned as such — not plans of any client property. Callout numbers
-on the suite plan follow the order of `commercial.janitorial.items`.
+**The logo** ("Pathway C", `src/components/Wordmark.tsx`) is a heavy C whose
+opening is crossed by a curving, dashed road ending in a four-point sparkle.
+`<LogoMark>` is the mark alone, `<Wordmark>` adds "Clear Path"; both take
+`tone="light"` or `tone="dark"`. The favicon (`src/app/icon.svg`) and the share
+card (`src/app/opengraph-image.tsx`) use the same mark.
+
+### Homepage video and map
+
+The hero crossfades two muted, looping clips (`src/components/home/HeroVideo.tsx`):
+
+| File | Source | Licence |
+|---|---|---|
+| `public/video/hero-commercial.mp4` | Pexels video 6195524, Tima Miroshnichenko | [Pexels License](https://www.pexels.com/license/) |
+| `public/video/hero-residential.mp4` | Pexels video 7640949 | Pexels License |
+
+They are decorative (`aria-hidden`), never play for people who ask for reduced
+motion (the posters show instead), and the Commercial / Residential switcher has
+a pause button (WCAG 2.2.2).
+
+The service-area map (`public/maps/treasure-valley.jpg`) is built from
+OpenStreetMap tiles, tinted to the palette. The attribution "Map data ©
+OpenStreetMap contributors" is required by the
+[ODbL](https://www.openstreetmap.org/copyright) and is shown on the map; keep it.
+City pin positions are in `src/components/home/CityMap.tsx`.
+
+### Homepage estimate builder
+
+The homepage asks for an estimate in three steps, Property → Details → Contact
+(`src/components/home/EstimateBuilder.tsx`). It validates with the same
+`quoteSchema` and posts to the same `/api/quote` as the full form on `/contact`,
+so every request lands in `/admin/estimates` either way.
 
 ### 3. Photography — `public/photography/`
 
@@ -162,8 +189,8 @@ editorial interiors, natural light, calm, empty, no people — and are still
 
 **One grade, one system.** Stock photography arrives with many different white
 balances. `.photo-grade` and `.photo-wash` in `globals.css` apply one light,
-neutral grade and a faint cobalt wash over every image, so they sit with the
-cool drafting palette as one set rather than an assortment. Tune those two rules and
+neutral grade and a faint wash over every image, so they sit with the
+navy-and-teal palette as one set rather than an assortment. Tune those two rules and
 all photography follows. Delete them once a real, consistently-graded shoot
 lands.
 
@@ -360,9 +387,9 @@ HTTP/2 lifts this further.
 
 Two performance decisions worth keeping:
 
-- **Only the IBM Plex weights the design uses are loaded** (Condensed 500/600,
-  Sans 400/500/600, Mono 400/500). Each extra weight is another font file on
-  every page; add one only when a design change needs it.
+- **Three font families, as variable fonts where possible** (Bricolage
+  Grotesque and Inter are variable; Instrument Serif is one italic). Add
+  another family only when a design change needs it.
 - **Framer Motion is loaded through `LazyMotion` + `m`** (`MotionProvider.tsx`),
   not the full `motion` runtime — 28KB less JS on every page. The provider uses
   `strict`, so importing `motion.*` throws rather than silently reintroducing
@@ -376,8 +403,8 @@ on all seven pages):
 - Exactly one `<h1>` per page; no skipped heading levels on any page.
 - Real landmarks (`header`, `main`, `nav`, `footer`, `aside`) and a skip link.
 - All text clears 4.5:1. The palette table above lists the measured ratios.
-- Focus rings are visible everywhere: 3px cobalt with a 2px offset, switching
-  to `--color-accent-light` on the ink and cobalt bands.
+- Focus rings are visible everywhere: 3px teal with a 2px offset, switching
+  to `--color-accent-light` on the navy and teal bands.
 - The multi-step form is fully keyboard-navigable: each step is a `<fieldset>`
   with the question as its `<legend>`, focus moves to the new question on every
   advance, step changes are announced through an `aria-live` region, and the
@@ -387,10 +414,9 @@ on all seven pages):
 - `prefers-reduced-motion: reduce` disables every transform and keeps opacity
   only, per the brief — verified: zero live transforms across 199 elements.
 
-**Three cobalts, and why it matters.** `--color-accent` (#2348C9) is only 2.5:1
-on ink, and `--color-accent-light` is only 3.2:1 on the cobalt band — both fail
-AA for 13px labels. On-ink text must use `--color-accent-light`; on-cobalt text
-must use `--color-on-accent`. Keep the split if you retune the palette.
+**Two teals, and why it matters.** `--color-accent` (#0B6F6C) is only 2.8:1 on
+navy, so teal text on navy must use `--color-accent-light`. Keep the split if
+you retune the palette.
 
 ## Mobile
 
@@ -402,13 +428,13 @@ horizontally at any width.
   `@media (pointer: coarse)` in `globals.css`, not an expanded pseudo-element —
   overlapping hit areas let one link steal taps from the link above it. The
   `.link-underline` rule sets `background-origin: content-box` so that padding
-  does not drag the cobalt underline away from the text.
+  does not drag the teal underline away from the text.
 - **Radio and checkbox rows** are wrapped in their `<label>`, so the whole
   327×96px row is tappable rather than the 16px control.
-- **Labels** are 13px mono in sentence case at every width, so they need no
+- **Labels** are 13px bold tracked caps at every width, so they need no
   phone-specific bump.
-- **The header is opaque.** A translucent sticky bar let dark-section content
-  ghost through it while scrolling, which read as a rendering fault.
+- **The header is a floating white card** (97% opaque, with a shadow), so
+  content passing under it never reads through it.
 - **The bottom bar** gives click-to-call top billing on mobile and collapses to
   a single full-width call link on `/contact`, where a second "Request a Quote"
   button would send the visitor to the page they are already on.
@@ -416,9 +442,11 @@ horizontally at any width.
 ## Motion
 
 One curve — `cubic-bezier(0.16, 1, 0.3, 1)` — everywhere. Fade-up on scroll is
-20px of travel over 700ms (`src/components/Motion.tsx`). Images scale to 1.03 on
-hover, never more. Links get an animated cobalt underline. There are no
-carousels, no parallax, no spinning counters, and no autoplay.
+20px of travel over 700ms (`src/components/Motion.tsx`). Images scale to 1.04 on
+hover, never more. Links get an animated teal underline. The only things that
+move by themselves are the hero video (pausable, and off with reduced motion)
+and the path line filling as you scroll. There are no carousels, no parallax and
+no spinning counters.
 
 Content is server-rendered. The reveal animations start at opacity 0, so a
 `<noscript>` rule in `src/app/layout.tsx` shows everything when JavaScript is

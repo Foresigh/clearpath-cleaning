@@ -33,7 +33,7 @@ export default async function LoginPage({
   const configured = getAuthConfig() !== null;
 
   return (
-    <main id="main" className="flex min-h-screen flex-col bg-ground lg:flex-row">
+    <main id="main" className="flex min-h-screen flex-col bg-white lg:flex-row">
       {/* The room: a quiet, empty office on loop. */}
       <section
         aria-label="Clear Path"
@@ -49,12 +49,12 @@ export default async function LoginPage({
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-brand/70 to-transparent" />
 
         <Link href="/" className="self-start" aria-label="Clear Path — back to the website">
-          <Wordmark tone="ground" descriptor className="text-[1.125rem] md:text-[1.25rem]" />
+          <Wordmark tone="dark" descriptor />
         </Link>
 
         <div className="mt-10 max-w-xl pr-12">
-          <p className="font-mono text-[0.8125rem] text-accent-light">Admin desk · Treasure Valley, Idaho</p>
-          <p className="mt-4 hidden font-display text-[2.75rem] font-semibold leading-[1.02] sm:block xl:text-[3.5rem]">
+          <p className="label-caps text-[0.75rem] text-accent-light">Admin desk · Treasure Valley, Idaho</p>
+          <p className="mt-4 hidden font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:block xl:text-[3.5rem]">
             Every posting, applicant and estimate, in one clear place.
           </p>
           <dl className="mt-8 hidden grid-cols-3 border-t border-white/25 font-mono text-[0.75rem] lg:grid">
@@ -75,11 +75,11 @@ export default async function LoginPage({
       {/* The form. */}
       <section className="flex flex-1 items-center justify-center px-6 py-12 md:px-10 lg:py-16">
         <div className="w-full max-w-[26rem]">
-          <span className="flex h-11 w-11 items-center justify-center border border-ink bg-white">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-accent">
             <AdminIcon name="lock" className="h-5 w-5 text-accent" />
           </span>
-          <p className="mt-8 font-mono text-[0.8125rem] text-accent">Secure sign in</p>
-          <h1 className="mt-2 font-display text-[2.25rem] font-semibold leading-tight">Welcome back.</h1>
+          <p className="mt-8 label-caps text-[0.75rem] text-accent">Secure sign in</p>
+          <h1 className="mt-2 font-display text-[2.25rem] font-extrabold leading-tight tracking-[-0.03em]">Welcome back.</h1>
           <p className="mt-2 text-small text-warm-grey">
             Enter the admin password to manage jobs, applications and estimate requests.
           </p>
@@ -92,7 +92,7 @@ export default async function LoginPage({
           <form action={login} className="flex flex-col gap-5">
             <input type="hidden" name="next" value={next} />
             <div>
-              <label htmlFor="password" className="block font-mono text-[0.8125rem] text-ink">
+              <label htmlFor="password" className="block text-[0.8125rem] font-semibold text-ink">
                 Password
               </label>
               <input
@@ -115,7 +115,7 @@ export default async function LoginPage({
             <Link href="/" className={btn.link}>
               Back to the website
             </Link>
-            <span className="font-mono text-[0.75rem] text-warm-grey">Staff only</span>
+            <span className="text-[0.75rem] text-warm-grey">Staff only</span>
           </div>
         </div>
       </section>

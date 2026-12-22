@@ -2,22 +2,24 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SuitePlan, UnitPlan } from "@/components/Drawings";
-import { Icon } from "@/components/Icons";
+import { CityMap } from "@/components/home/CityMap";
+import { EstimateBuilder } from "@/components/home/EstimateBuilder";
+import { HeroVideo } from "@/components/home/HeroVideo";
+import { PathRail } from "@/components/home/PathRail";
+import { ServiceChooser } from "@/components/home/ServiceChooser";
+import { Icon, type IconName } from "@/components/Icons";
 import { FadeUp } from "@/components/Motion";
-import { Button, Eyebrow, Lines, TextLink } from "@/components/ui";
 import {
   about,
   careers,
-  commercial,
   estimate,
   homeIntro,
   processSteps,
-  residential,
   standard,
   supplyManagement,
 } from "@/config/copy";
 import { site } from "@/config/site";
+import { cn } from "@/lib/cn";
 import { JsonLd, serviceSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -27,20 +29,20 @@ export const metadata: Metadata = {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Page-local building blocks. The homepage reads as a drawing set: numbered
-   sheets, keyed lists and schedules. These stay here because no other page
-   uses them.
+   Page-local building blocks. Every section below the hero sits on "the clear
+   path": its label is a node on the line that runs down the page.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/** A full-width band with the site gutter and section rhythm. */
-function Sheet({
+function PathSection({
   id,
   labelledBy,
-  className = "",
+  tone = "white",
+  className,
   children,
 }: {
-  id?: string;
+  id: string;
   labelledBy: string;
+  tone?: "white" | "pale";
   className?: string;
   children: ReactNode;
 }) {
@@ -48,51 +50,33 @@ function Sheet({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={`px-(--spacing-gutter) py-(--spacing-section) ${className}`}
+      className={cn("py-(--spacing-section)", tone === "pale" ? "bg-ground-deep" : "bg-white")}
     >
-      {children}
+      <div className={cn("pathed", className)}>{children}</div>
     </section>
   );
 }
 
-const sectionTitle = "mt-3 font-display text-display-l";
-
-/** Mono column heading above a schedule. */
-function ScheduleHeading({ children }: { children: ReactNode }) {
+/** A section label sitting on a node of the path. */
+function PathLabel({ children }: { children: ReactNode }) {
   return (
-    <h3 className="font-mono text-eyebrow font-normal uppercase text-warm-grey">{children}</h3>
+    <p className="label-caps relative inline-flex items-center text-accent">
+      <span aria-hidden="true" className="path-node" />
+      {children}
+    </p>
   );
 }
 
-/** A two-column schedule: mono code on the left, the client's wording on the right. */
-function Schedule({ prefix, items }: { prefix: string; items: readonly string[] }) {
-  return (
-    <ul className="mt-3 border-t border-ink">
-      {items.map((item, i) => (
-        <li key={item} className="flex gap-4 border-b border-warm-rule py-3">
-          <span aria-hidden="true" className="w-14 shrink-0 pt-0.5 font-mono text-eyebrow text-accent">
-            {prefix}
-            {String(i + 1).padStart(prefix.endsWith("-") ? 2 : 1, "0")}
-          </span>
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
+/** Instrument Serif italic accent word inside a heading. */
+function Accent({ children, light = false }: { children: ReactNode; light?: boolean }) {
+  return <span className={cn("serif-accent", light ? "text-accent-light" : "text-accent")}>{children}</span>;
 }
 
-function Callout({ n }: { n: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[0.8125rem] text-white"
-    >
-      {n}
-    </span>
-  );
-}
+const h2 = "font-display text-[clamp(2.375rem,4.6vw,4rem)] font-extrabold leading-none tracking-[-0.04em]";
+const ctaClass =
+  "inline-flex items-center gap-2.5 rounded-(--radius-control) bg-accent font-semibold text-white transition-colors duration-200 hover:bg-accent-deep";
 
-const services = commercial.janitorial.items;
+const commitmentIcons: IconName[] = ["clipboard", "guarantee", "building", "vetted", "calendar", "license"];
 
 export default function HomePage() {
   return (
@@ -107,392 +91,307 @@ export default function HomePage() {
       />
 
       {/* ── HERO ───────────────────────────────────────────────────────────── */}
-      <section
-        aria-labelledby="hero-heading"
-        className="flex flex-wrap gap-x-14 gap-y-12 px-(--spacing-gutter) pb-16 pt-12 md:pb-20 md:pt-16"
-      >
-        <div className="flex min-w-0 flex-[6_1_34rem] flex-col">
-          <FadeUp>
-            <Eyebrow>
-              Commercial &amp; residential cleaning · {site.metro}, {site.regionName}
-            </Eyebrow>
-            <h1 id="hero-heading" className="mt-6 text-display-xl">
-              <Lines text={homeIntro.heading} />
-            </h1>
-            <p className="mt-7 max-w-[38rem] text-lede text-ink-soft">{homeIntro.paragraphs[0]}</p>
-            <p className="mt-4 max-w-[38rem] text-body text-warm-grey">{homeIntro.paragraphs[1]}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Button href="/contact" size="lg">
-                {estimate.cta}
-                <Icon name="arrow" className="h-4 w-4" />
-              </Button>
-              <TextLink href={site.phoneHref} className="font-mono font-normal">
-                {site.phone}
-              </TextLink>
-            </div>
-          </FadeUp>
-        </div>
-
-        <FadeUp delay={0.1} className="relative min-h-[26rem] min-w-0 flex-[5_1_27rem] self-stretch">
-          <figure className="absolute inset-0 m-0">
-            {/* Dimension line above the photo, as on a drawing. */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-3.5 -top-6 flex items-center gap-2 font-mono text-[0.75rem] text-warm-grey"
-            >
-              <span className="h-3 w-px bg-warm-grey" />
-              <span className="h-px flex-1 bg-warm-grey" />
-              CLEAN · PROFESSIONAL · WELCOMING
-              <span className="h-px flex-1 bg-warm-grey" />
-              <span className="h-3 w-px bg-warm-grey" />
-            </div>
-            <Image
-              src="/photography/com-hero.jpg"
-              alt="An empty lounge on an upper office floor: low seating, a ring pendant light, and a glazed wall onto the skyline."
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="photo-grade object-cover object-[50%_60%]"
-            />
-            <div aria-hidden="true" className="absolute inset-3.5 border border-white/80" />
-            <figcaption className="absolute bottom-0 right-0 min-w-[min(19rem,100%)] bg-ground font-mono text-[0.8125rem]">
-              <dl className="grid grid-cols-[5.5rem_1fr] border border-ink">
-                {[
-                  ["FOR", "Businesses, property managers, homeowners"],
-                  ["REGION", `${site.metro}, ${site.regionName}`],
-                  ["SCOPE", "Cleaning + facility care"],
-                ].map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="border border-ink px-2.5 py-1.5 text-warm-grey">{k}</dt>
-                    <dd className="m-0 border border-ink px-2.5 py-1.5">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </figcaption>
-          </figure>
-        </FadeUp>
-      </section>
-
-      {/* ── 01 ABOUT ───────────────────────────────────────────────────────── */}
-      <Sheet labelledBy="about-heading" className="border-t border-ink bg-ground-deep">
-        <div className="flex flex-wrap gap-x-14 gap-y-8">
-          <div className="flex-[1_1_13rem]">
-            <Eyebrow number="01">
-              <span id="about-heading">{about.heading}</span>
-            </Eyebrow>
-          </div>
-          <FadeUp className="min-w-0 flex-[4_1_40rem]">
-            <p className="font-display text-display-m font-medium">{about.paragraphs[0]}</p>
-            <div className="mt-7 flex flex-wrap gap-x-10 gap-y-4 text-body text-ink-soft">
-              <p className="flex-[1_1_17rem]">{about.paragraphs[1]}</p>
-              <p className="flex-[1_1_17rem]">{about.paragraphs[2]}</p>
-              <p className="flex-[1_1_17rem]">{homeIntro.paragraphs[2]}</p>
-            </div>
-            <div className="mt-8">
-              <TextLink href="/about">{about.heading} →</TextLink>
-            </div>
-          </FadeUp>
-        </div>
-      </Sheet>
-
-      {/* ── 02 COMMERCIAL ──────────────────────────────────────────────────── */}
-      <Sheet id="commercial" labelledBy="commercial-heading" className="border-t border-ink">
-        <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-4">
-          <div>
-            <Eyebrow number="02">Commercial</Eyebrow>
-            <h2 id="commercial-heading" className={sectionTitle}>
-              {commercial.heading}
-            </h2>
-          </div>
-          <p className="max-w-[28rem] text-warm-grey">
-            Our {commercial.janitorial.heading.toLowerCase()}, keyed to the areas of a typical
-            commercial suite.
+      <HeroVideo>
+        <div className="max-w-[47.5rem]">
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-4 py-2 text-[0.84375rem] font-medium backdrop-blur-sm">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent-light" />
+            Commercial &amp; Residential Cleaning · {site.metro}, {site.regionName}
+          </span>
+          <h1
+            id="hero-heading"
+            className="mt-6 font-display text-[clamp(3rem,6.6vw,6rem)] font-extrabold leading-[0.98] tracking-[-0.04em]"
+          >
+            Your Space. <br />
+            <span className="text-accent-light">
+              Our <span className="serif-accent text-[1.1em] tracking-[-0.02em]">Responsibility.</span>
+            </span>
+          </h1>
+          <p className="mt-6 max-w-[37.5rem] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-relaxed text-[#dbe5ee]">
+            {homeIntro.paragraphs[0]}
           </p>
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-start gap-x-12 gap-y-8">
-          <FadeUp className="min-w-0 flex-[3_1_35rem]">
-            <figure className="m-0 border border-ink bg-white p-4 sm:p-5">
-              <SuitePlan className="block h-auto w-full" />
-              <figcaption className="mt-3 flex flex-wrap justify-between gap-3 font-mono text-[0.8125rem] text-warm-grey">
-                <span>FIG. 1 — Typical commercial suite (illustrative)</span>
-                <span>Not to scale</span>
-              </figcaption>
-            </figure>
-          </FadeUp>
-
-          <div className="min-w-0 flex-[2_1_22rem]">
-            <ScheduleHeading>Key — {commercial.janitorial.heading}</ScheduleHeading>
-            <ol className="mt-3 border-t border-ink">
-              {services.map((item, i) => (
-                <li key={item} className="flex gap-3.5 border-b border-warm-rule py-2.5">
-                  <Callout n={i + 1} />
-                  {item}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-
-        <div className="mt-14 flex flex-wrap gap-x-12 gap-y-10">
-          <div className="min-w-0 flex-[3_1_35rem]">
-            <ScheduleHeading>Schedule — properties we serve</ScheduleHeading>
-            <p className="mt-2 text-small text-warm-grey">{commercial.intro}</p>
-            <Schedule prefix="C-" items={commercial.propertyTypes} />
-          </div>
-          <div className="min-w-0 flex-[2_1_22rem]">
-            <ScheduleHeading>{commercial.specialized.heading}</ScheduleHeading>
-            <Schedule prefix="ALT-" items={commercial.specialized.items} />
-            <p className="mt-3 font-mono text-eyebrow text-warm-grey">{commercial.specialized.note}</p>
-          </div>
-        </div>
-        <div className="mt-10">
-          <TextLink href="/commercial">Commercial services →</TextLink>
-        </div>
-      </Sheet>
-
-      {/* ── 03 SUPPLY MANAGEMENT ───────────────────────────────────────────── */}
-      <Sheet id="supplies" labelledBy="supply-heading" className="bg-brand text-on-dark">
-        <div className="flex flex-wrap gap-x-14 gap-y-10">
-          <FadeUp className="min-w-0 flex-[1_1_26rem]">
-            <Eyebrow number="03" tone="dark">
-              {supplyManagement.heading}
-            </Eyebrow>
-            <h2 id="supply-heading" className={`${sectionTitle} text-white`}>
-              <Lines text={supplyManagement.subheading} />
-            </h2>
-            <p className="mt-6 text-body text-on-dark-muted">{supplyManagement.paragraphs.join(" ")}</p>
-            <p className="mt-4 text-small text-on-dark-muted">{supplyManagement.closing.join(" ")}</p>
-            <div className="mt-8">
-              <Button href="/commercial#supply" variant="on-dark">
-                Facility supply management
-                <Icon name="arrow" className="h-4 w-4" />
-              </Button>
-            </div>
-          </FadeUp>
-
-          <div className="flex min-w-0 flex-[1_1_30rem] flex-col gap-7">
-            <ol
-              aria-label="Supply management cycle"
-              className="grid grid-cols-3 text-center font-mono text-eyebrow"
+          <div className="mt-9 flex flex-wrap gap-3.5">
+            <Link href="#estimate" className={cn(ctaClass, "px-6 py-[1.125rem]")}>
+              {estimate.cta}
+              <Icon name="arrow" className="h-[1.125rem] w-[1.125rem]" />
+            </Link>
+            <a
+              href={site.phoneHref}
+              className="inline-flex items-center gap-2.5 rounded-(--radius-control) border border-white/30 bg-white/14 px-6 py-[1.125rem] font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/25"
             >
-              {["Monitor", "Purchase", "Replenish"].map((step, i) => (
-                <li
-                  key={step}
-                  className={`relative border border-accent-light px-2 py-4 uppercase ${i > 0 ? "border-l-0" : ""} ${i === 2 ? "bg-accent text-white" : ""}`}
-                >
-                  {step}
-                  {i < 2 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -right-3 top-1/2 z-10 flex h-[1.375rem] w-[1.375rem] -translate-y-1/2 items-center justify-center rounded-full border border-accent-light bg-brand text-accent-light"
-                    >
-                      →
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-            <ul className="border-t border-on-dark/25">
-              {supplyManagement.items.map((item, i, all) => (
-                <li key={item} className="flex justify-between gap-4 border-b border-on-dark/12 py-3 text-white">
-                  {item}
-                  <span className="shrink-0 whitespace-nowrap font-mono text-eyebrow text-accent-light">
-                    {i === all.length - 1 ? "ON APPROVAL" : "MANAGED"}
-                  </span>
-                </li>
-              ))}
-            </ul>
+              <Icon name="phone" className="h-[1.125rem] w-[1.125rem]" />
+              {site.phone}
+            </a>
           </div>
-        </div>
-      </Sheet>
-
-      {/* ── 04 THE CLEAR PATH STANDARD ─────────────────────────────────────── */}
-      <Sheet id="standard" labelledBy="standard-heading">
-        <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-4">
-          <div>
-            <Eyebrow number="04">{standard.heading}</Eyebrow>
-            <h2 id="standard-heading" className={sectionTitle}>
-              {standard.subheading}
-            </h2>
-          </div>
-          <p className="max-w-[25rem] text-warm-grey">{standard.intro}</p>
-        </div>
-        <ol className="mt-10 border-t-2 border-ink">
-          {standard.commitments.map((item, i) => (
-            <li
-              key={item.title}
-              className="flex flex-wrap gap-x-8 gap-y-1.5 border-b border-warm-rule py-5"
-            >
-              <span aria-hidden="true" className="flex-[0_0_5rem] pt-1 font-mono text-[0.875rem] text-accent">
-                § 4.{i + 1}
-              </span>
-              <h3 className="flex-[1_1_17rem] font-display text-display-s">{item.title}</h3>
-              <p className="flex-[2_1_22rem] pt-0.5 text-ink-soft">{item.body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-10">
-          <TextLink href="/clear-path-standard">{standard.heading} →</TextLink>
-        </div>
-      </Sheet>
-
-      {/* ── 05 RESIDENTIAL ─────────────────────────────────────────────────── */}
-      <Sheet id="residential" labelledBy="residential-heading" className="border-t border-ink bg-ground-deep">
-        <div className="flex flex-wrap items-center gap-x-14 gap-y-12">
-          <FadeUp className="min-w-0 flex-[1_1_27rem]">
-            <figure className="m-0 border border-ink bg-white p-4 sm:p-5">
-              <UnitPlan className="block h-auto w-full" />
-              <figcaption className="mt-3 font-mono text-[0.8125rem] text-warm-grey">
-                FIG. 2 — Typical residence (illustrative, not to scale)
-              </figcaption>
-            </figure>
-          </FadeUp>
-          <div className="min-w-0 flex-[1_1_30rem]">
-            <Eyebrow number="05">{residential.heading}</Eyebrow>
-            <h2 id="residential-heading" className="mt-3 font-display text-display-l">
-              {residential.subheading}
-            </h2>
-            {residential.paragraphs.map((p) => (
-              <p key={p} className="mt-5 text-body text-ink-soft">
-                {p}
-              </p>
-            ))}
-            <ul className="mt-6 flex flex-wrap gap-2 font-mono text-eyebrow">
-              {residential.services.map((s) => (
-                <li key={s} className="border border-ink px-3 py-2">
-                  {s}
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-[0.90625rem] text-[#e7eef4]">
+            {["No-obligation service proposal", "Daytime, evening & weekend", "Supply management available"].map(
+              (t) => (
+                <li key={t} className="inline-flex items-center gap-2">
+                  <Icon name="check" strokeWidth={2.5} className="h-4 w-4 text-accent-light" />
+                  {t}
                 </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Button href="/contact?path=residential">{estimate.shortCta}</Button>
-              <TextLink href="/residential">Residential services →</TextLink>
-            </div>
-          </div>
+              ),
+            )}
+          </ul>
         </div>
-      </Sheet>
+      </HeroVideo>
 
-      {/* ── 06 PROCESS ─────────────────────────────────────────────────────── */}
-      <Sheet id="process" labelledBy="process-heading" className="border-t border-ink">
-        <Eyebrow number="06">Process</Eyebrow>
-        <h2 id="process-heading" className={sectionTitle}>
-          Our Process
-        </h2>
-        <ol className="mt-10 border-t border-ink">
-          {processSteps.map((step, i) => {
-            const last = i === processSteps.length - 1;
-            return (
-              <li
-                key={step.number}
-                className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-warm-rule py-4"
-              >
-                <div className="min-w-0 flex-[1_1_19rem]">
-                  <span className="block font-mono text-eyebrow text-accent">STEP {step.number}</span>
-                  <h3 className="mt-1 font-display text-[1.3125rem] leading-tight">{step.name}</h3>
-                  <p className="mt-1 text-warm-grey">{step.body}</p>
-                </div>
-                {/* Sequence bar: each step owns one fifth; step 05 runs on. */}
-                <div
-                  aria-hidden="true"
-                  className="relative h-3.5 flex-[2_1_26rem]"
-                  style={{
-                    background: "repeating-linear-gradient(90deg,var(--color-warm-rule) 0 1px,transparent 1px 20%)",
-                  }}
-                >
-                  <span
-                    className="absolute inset-y-0"
-                    style={{
-                      left: `${i * 20}%`,
-                      width: last ? undefined : "20%",
-                      right: last ? 0 : undefined,
-                      background: last
-                        ? "repeating-linear-gradient(90deg,var(--color-accent) 0 14px,var(--color-accent-light) 14px 18px)"
-                        : "var(--color-accent)",
-                    }}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-3.5 font-mono text-eyebrow text-warm-grey">
-          Bars show sequence, not duration. Step 05 continues for the life of the agreement.
-        </p>
-        <div className="mt-10">
-          <TextLink href="/process">See our process →</TextLink>
-        </div>
-      </Sheet>
-
-      {/* ── 07 ESTIMATE ────────────────────────────────────────────────────── */}
-      <Sheet id="estimate" labelledBy="estimate-heading" className="bg-accent text-white">
-        <div className="flex flex-wrap items-start gap-x-14 gap-y-10">
-          <div className="min-w-0 flex-[1_1_26rem]">
-            <Eyebrow number="07" tone="accent">
-              {estimate.heading}
-            </Eyebrow>
-            <h2 id="estimate-heading" className={sectionTitle}>
-              {estimate.paragraphs[0]}
+      <PathRail>
+        {/* ── 1. WHERE DOES YOUR PATH BEGIN? ─────────────────────────────── */}
+        <PathSection id="services" labelledBy="services-heading">
+          <PathLabel>Our services</PathLabel>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-14 gap-y-5">
+            <h2 id="services-heading" className={cn(h2, "max-w-[36rem]")}>
+              Where does your <Accent>path</Accent> begin?
             </h2>
-            <p className="mt-6 max-w-[32rem] text-body text-on-accent">
-              {estimate.paragraphs.slice(1).join(" ")}
+            <p className="max-w-[26rem] text-[1.0625rem] leading-relaxed text-warm-grey">
+              {homeIntro.paragraphs[1]}
             </p>
           </div>
+          <ServiceChooser />
+        </PathSection>
 
-          <div className="min-w-0 flex-[1_1_30rem] border border-ink bg-white p-6 text-ink sm:p-7">
-            <p className="font-mono text-eyebrow uppercase text-warm-grey">Request for proposal</p>
-            <p className="mt-3 font-display text-display-s">{processSteps[0].body}</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {[
-                { href: "/contact?path=commercial", label: "Commercial property", code: "C" },
-                { href: "/contact?path=residential", label: "Home", code: "R" },
-              ].map((door) => (
-                <Link
-                  key={door.href}
-                  href={door.href}
-                  className="group flex items-center justify-between gap-3 border border-warm-grey/50 px-4 py-3.5 transition-colors hover:border-accent hover:text-accent"
-                >
-                  <span className="flex items-center gap-3">
-                    <span aria-hidden="true" className="font-mono text-eyebrow text-accent">
-                      {door.code}
-                    </span>
-                    {door.label}
+        {/* ── 2. FACILITY SUPPLY MANAGEMENT ──────────────────────────────── */}
+        <PathSection id="supply" labelledBy="supply-heading" tone="pale" className="flex flex-wrap items-center gap-14">
+          <div className="min-w-0 flex-[1_1_27.5rem]">
+            <PathLabel>Facility supply management</PathLabel>
+            <FadeUp>
+              <h2
+                id="supply-heading"
+                className="mt-4 font-display text-[clamp(2.25rem,4.2vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.04em]"
+              >
+                {supplyManagement.heading}
+              </h2>
+              <p className="mt-3.5 font-display text-[1.375rem] font-semibold text-accent">
+                One Partner. <span className="serif-accent text-[1.12em]">One Point of Contact.</span>
+              </p>
+              <p className="mt-5 leading-relaxed text-warm-grey">{supplyManagement.paragraphs.join(" ")}</p>
+              <ul className="mt-6 flex flex-wrap gap-2.5">
+                {supplyManagement.items.map((s) => (
+                  <li
+                    key={s}
+                    className="rounded-full border border-[#d8e4ea] bg-white px-4 py-2 text-[0.875rem] font-medium"
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-[0.9375rem] leading-relaxed text-warm-grey">
+                {supplyManagement.closing.join(" ")}
+              </p>
+            </FadeUp>
+          </div>
+          <div className="relative min-w-0 flex-[1_1_25rem]">
+            <div className="relative aspect-[4/4.3] overflow-hidden rounded-(--radius-panel) bg-warm-rule">
+              <Image
+                src="/photography/svc-recurring.jpg"
+                alt="A clean, well-stocked kitchenette"
+                fill
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="photo-grade object-cover"
+              />
+            </div>
+            <div className="absolute inset-x-4 bottom-4 grid grid-cols-3 gap-2 rounded-[1.125rem] bg-white/96 p-4 shadow-[0_26px_50px_-24px_rgb(11_31_51/0.5)] sm:inset-x-[1.125rem] sm:bottom-[1.125rem]">
+              {(
+                [
+                  ["eye", "Monitoring"],
+                  ["cart", "Purchasing"],
+                  ["refresh", "Replenishing"],
+                ] as const
+              ).map(([icon, label]) => (
+                <div key={label} className="flex flex-col items-center gap-2 text-center">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-mint">
+                    <Icon name={icon} className="h-[1.1875rem] w-[1.1875rem] text-accent" />
                   </span>
-                  <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
+                  <span className="text-[0.8125rem] font-semibold sm:text-[0.875rem]">{label}</span>
+                </div>
               ))}
             </div>
-            <Link
-              href="/contact"
-              className="mt-4 flex w-full items-center justify-center gap-2.5 bg-ink px-6 py-4 font-medium text-white transition-colors hover:bg-accent-deep"
-            >
-              {estimate.cta}
-            </Link>
-            <p className="mt-4 text-center font-mono text-eyebrow text-warm-grey">
-              Or call{" "}
-              <a href={site.phoneHref} className="link-underline text-ink">
+            <span className="absolute right-[1.125rem] top-[1.125rem] rounded-full bg-ink px-3.5 py-2 text-[0.8125rem] font-semibold text-white">
+              Optional service
+            </span>
+          </div>
+        </PathSection>
+
+        {/* ── 3. THE CLEAR PATH STANDARD ─────────────────────────────────── */}
+        <PathSection id="standard" labelledBy="standard-heading">
+          <PathLabel>{standard.heading}</PathLabel>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-14 gap-y-5">
+            <h2 id="standard-heading" className={cn(h2, "max-w-[36rem]")}>
+              Accountability in Every <Accent>Detail.</Accent>
+            </h2>
+            <p className="max-w-[24rem] text-[1.0625rem] leading-relaxed text-warm-grey">{standard.intro}</p>
+          </div>
+          <div className="mt-10 grid gap-x-8 border-t border-warm-rule sm:grid-cols-2 lg:grid-cols-3">
+            {standard.commitments.map((c, i) => (
+              <article key={c.title} className="border-b border-warm-rule pb-8 pt-7">
+                <div className="flex items-center gap-3.5">
+                  <span className="inline-flex h-[2.875rem] w-[2.875rem] items-center justify-center rounded-full border-[1.5px] border-[#9fd6cf]">
+                    <Icon name={commitmentIcons[i] ?? c.icon} className="h-[1.3125rem] w-[1.3125rem] text-accent" />
+                  </span>
+                  <span className="serif-accent text-[1.375rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <h3 className="mb-2 mt-5 font-display text-[1.375rem] font-bold tracking-[-0.015em]">{c.title}</h3>
+                <p className="max-w-[20rem] text-[0.96875rem] leading-relaxed text-warm-grey">{c.body}</p>
+              </article>
+            ))}
+          </div>
+        </PathSection>
+
+        {/* ── 4. PROCESS: the steps sit on the path ──────────────────────── */}
+        <PathSection id="process" labelledBy="process-heading" tone="pale" className="flex flex-wrap items-start gap-14">
+          <div className="min-w-0 flex-[1_1_27.5rem]">
+            <PathLabel>How it works</PathLabel>
+            <h2 id="process-heading" className={cn(h2, "mt-4")}>
+              Our <Accent>Process</Accent>
+            </h2>
+            <ol className="mt-12 flex flex-col gap-10">
+              {processSteps.map((s, i) => (
+                <li key={s.number} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "path-step-node inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-accent-bright text-[0.875rem] font-bold",
+                      i === 0 ? "bg-accent-bright text-white" : "bg-white text-accent",
+                    )}
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="mb-2 mt-1.5 font-display text-[1.5rem] font-bold tracking-[-0.02em]">{s.name}</h3>
+                  <p className="max-w-[32.5rem] leading-relaxed text-warm-grey">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="min-w-0 flex-[1_1_22.5rem] lg:sticky lg:top-28">
+            <div className="relative aspect-[4/3.4] overflow-hidden rounded-[1.625rem] bg-warm-rule">
+              <Image
+                src="/photography/svc-floor-care.jpg"
+                alt="A freshly polished commercial floor"
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                className="photo-grade object-cover"
+              />
+            </div>
+            <div className="relative mx-[1.125rem] -mt-[3.75rem] rounded-[1.375rem] bg-white px-7 py-6 shadow-[0_26px_50px_-26px_rgb(11_31_51/0.45)]">
+              <p className="font-display text-[1.375rem] font-bold tracking-[-0.02em]">
+                Every property is <Accent>unique.</Accent>
+              </p>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-warm-grey">{estimate.paragraphs[2]}</p>
+              <Link href="#estimate" className={cn(ctaClass, "mt-4 px-5 py-3.5 text-[0.9375rem]")}>
+                {estimate.shortCta}
+                <Icon name="arrow" className="h-[1.0625rem] w-[1.0625rem]" />
+              </Link>
+            </div>
+          </div>
+        </PathSection>
+
+        {/* ── 5. ABOUT ───────────────────────────────────────────────────── */}
+        <PathSection id="about" labelledBy="about-heading" className="flex flex-wrap items-center gap-14">
+          <div className="min-w-0 flex-[1_1_28.75rem]">
+            <PathLabel>{about.heading}</PathLabel>
+            <FadeUp>
+              <h2
+                id="about-heading"
+                className="mt-[1.125rem] font-display text-[clamp(1.75rem,3.2vw,2.625rem)] font-bold leading-[1.15] tracking-[-0.03em]"
+              >
+                At Clear Path, we believe a <Accent>well-maintained environment</Accent> reflects the
+                professionalism and values of those who occupy it.
+              </h2>
+              <p className="mt-6 leading-relaxed text-warm-grey">{about.paragraphs[1]}</p>
+              <p className="mt-3 leading-relaxed text-warm-grey">{about.paragraphs[2]}</p>
+              <Link href="/about" className="link-underline mt-6 inline-block font-semibold text-ink">
+                More about Clear Path
+              </Link>
+            </FadeUp>
+          </div>
+          <div className="relative min-w-0 flex-[1_1_22.5rem]">
+            <div className="relative aspect-[4/4.4] overflow-hidden rounded-[1.625rem] bg-warm-rule">
+              <Image
+                src="/photography/com-hero.jpg"
+                alt="A clean, modern office lounge"
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                className="photo-grade object-cover"
+              />
+            </div>
+            <ul className="absolute inset-x-[1.125rem] bottom-[1.125rem] grid grid-cols-2 gap-x-3.5 gap-y-2 rounded-[1.125rem] bg-white/96 p-3.5 shadow-[0_26px_50px_-24px_rgb(11_31_51/0.5)]">
+              {["Accountability", "Attention to detail", "Clear communication", "Personalized client care"].map((v) => (
+                <li key={v} className="flex items-center gap-2 text-[0.84375rem] font-semibold">
+                  <Icon name="check" strokeWidth={2.5} className="h-[0.9375rem] w-[0.9375rem] shrink-0 text-accent" />
+                  {v}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </PathSection>
+
+        {/* ── 6. SERVICE AREA ────────────────────────────────────────────── */}
+        <PathSection id="area" labelledBy="area-heading" tone="pale">
+          <PathLabel>Service area</PathLabel>
+          <h2
+            id="area-heading"
+            className="mt-4 font-display text-[clamp(2.25rem,4.2vw,3.625rem)] font-extrabold leading-[1.02] tracking-[-0.04em]"
+          >
+            Proudly serving the Treasure <Accent>Valley</Accent>
+          </h2>
+          <CityMap />
+        </PathSection>
+
+        {/* ── 7. ESTIMATE ────────────────────────────────────────────────── */}
+        <section id="estimate" aria-labelledby="estimate-heading" className="scroll-mt-24 bg-white pb-[7.5rem] pt-(--spacing-section)">
+          <div className="pathed flex flex-wrap items-start gap-14">
+            <div className="min-w-0 flex-[1_1_22.5rem]">
+              <PathLabel>Complimentary estimate</PathLabel>
+              <h2 id="estimate-heading" className={cn(h2, "mt-4")}>
+                {estimate.paragraphs[0].replace(/unique\.$/, "")}
+                <Accent>unique.</Accent>
+              </h2>
+              <p className="mt-5 leading-relaxed text-warm-grey">
+                {estimate.paragraphs[1]} {estimate.paragraphs[2]}
+              </p>
+              <p className="mb-1.5 mt-8 text-[0.875rem] font-semibold text-warm-grey">Prefer to talk it through?</p>
+              <a
+                href={site.phoneHref}
+                className="font-display text-[clamp(2rem,3.2vw,2.5rem)] font-extrabold tracking-[-0.03em] text-ink hover:text-accent"
+              >
                 {site.phone}
               </a>
-            </p>
+            </div>
+            <EstimateBuilder />
+          </div>
+        </section>
+      </PathRail>
+
+      {/* ── CAREERS ──────────────────────────────────────────────────────── */}
+      <section id="careers" aria-labelledby="careers-heading" className="bg-ground-deep px-(--spacing-gutter) py-[5.5rem]">
+        <div className="flex flex-wrap items-center gap-10 overflow-hidden rounded-(--radius-panel) bg-white p-[1.125rem]">
+          <div className="relative h-56 min-w-0 flex-[0_1_23.75rem] overflow-hidden rounded-[1.25rem] bg-warm-rule sm:h-[16.25rem]">
+            <Image
+              src="/photography/svc-move.jpg"
+              alt="A freshly cleaned, empty apartment"
+              fill
+              sizes="(max-width: 768px) 100vw, 380px"
+              className="photo-grade object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-[1_1_25rem] px-2 py-3 sm:pl-1.5 sm:pr-6">
+            <p className="label-caps text-accent">{careers.heading}</p>
+            <h2
+              id="careers-heading"
+              className="mt-3 font-display text-[clamp(1.875rem,3.2vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.035em]"
+            >
+              Build Your Future With <Accent>Clear Path</Accent>
+            </h2>
+            <p className="mt-3.5 leading-relaxed text-warm-grey">{careers.paragraphs[0]}</p>
+            <Link
+              href="/careers"
+              className="mt-5 inline-flex items-center gap-2.5 rounded-[0.8125rem] bg-ink px-5 py-[0.9375rem] font-semibold text-white transition-colors hover:bg-[#17324d]"
+            >
+              {careers.cta}
+              <Icon name="arrow" className="h-[1.125rem] w-[1.125rem]" />
+            </Link>
           </div>
         </div>
-      </Sheet>
-
-      {/* ── 08 CAREERS ─────────────────────────────────────────────────────── */}
-      <section
-        aria-labelledby="careers-heading"
-        className="flex flex-wrap items-center justify-between gap-x-14 gap-y-6 px-(--spacing-gutter) py-16 md:py-20"
-      >
-        <div className="min-w-0 flex-[1_1_35rem]">
-          <Eyebrow number="08">{careers.heading}</Eyebrow>
-          <h2 id="careers-heading" className="mt-3 font-display text-display-m">
-            {careers.subheading}
-          </h2>
-          <p className="mt-3.5 max-w-[42rem] text-ink-soft">{careers.paragraphs.join(" ")}</p>
-        </div>
-        <Button href="/careers" variant="secondary" size="lg">
-          {careers.cta} →
-        </Button>
       </section>
     </>
   );

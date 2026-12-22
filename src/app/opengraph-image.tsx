@@ -12,10 +12,10 @@ export const alt = `${site.name} — ${site.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const GROUND = "#edf0f3";
-const INK = "#12161c";
-const COBALT = "#2348c9";
-const GREY = "#4a5361";
+const NAVY = "#0b1f33";
+const WHITE = "#ffffff";
+const TEAL = "#5fdccb";
+const MUTED = "#c9d6e2";
 
 export default async function OpengraphImage() {
   return new ImageResponse(
@@ -27,19 +27,22 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: GROUND,
+          background: NAVY,
           padding: 80,
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <svg width="52" height="52" viewBox="0 0 34 34" fill="none" strokeWidth="2">
-            <path d="M3 31V3h28v28H17" stroke={INK} />
-            <path d="M17 31a14 14 0 0 1 14-14" stroke={COBALT} strokeDasharray="3 3" />
-            <path d="M17 31V17h14" stroke={COBALT} />
+          <svg width="66" height="64" viewBox="0 0 66 64">
+            <path d="M40.33 17.46A19.5 19.5 0 1 0 45.37 46" fill="none" stroke={WHITE} strokeWidth="9" strokeLinecap="round" />
+            <path
+              d="M18 53C24 43 34 36.5 46 27.4 49.9 24.4 52.3 20.6 53.5 16.6L55.3 17.3C54.7 21.6 52.3 26.4 48.9 30.4 41.5 39 35.6 45.4 32.6 53Z"
+              fill={TEAL}
+            />
+            <path d="M56.5 2.5c.85 5.2 2.8 7.15 8 8-5.2.85-7.15 2.8-8 8-.85-5.2-2.8-7.15-8-8 5.2-.85 7.15-2.8 8-8z" fill={TEAL} />
           </svg>
-          <span style={{ fontSize: 34, color: INK, letterSpacing: "0.04em", fontWeight: 700 }}>
-            CLEAR PATH
+          <span style={{ display: "flex", fontSize: 40, color: WHITE, letterSpacing: "-0.02em", fontWeight: 700 }}>
+            Clear<span style={{ color: TEAL, marginLeft: 10 }}>Path</span>
           </span>
         </div>
 
@@ -48,29 +51,27 @@ export default async function OpengraphImage() {
             style={{
               fontSize: 88,
               lineHeight: 1.05,
-              color: INK,
-              letterSpacing: "-0.03em",
+              color: WHITE,
+              letterSpacing: "-0.035em",
               fontWeight: 700,
               maxWidth: 900,
             }}
           >
             Your Space. Our Responsibility.
           </span>
-          <div style={{ display: "flex", width: 120, height: 2, background: COBALT, marginTop: 44 }} />
+          <div style={{ display: "flex", width: 120, height: 4, borderRadius: 4, background: TEAL, marginTop: 44 }} />
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <span
             style={{
               fontSize: 26,
-              color: GREY,
-              fontFamily: "monospace",
-              letterSpacing: "0.02em",
+              color: MUTED,
             }}
           >
             Commercial &amp; residential cleaning · {site.metro}, {site.region}
           </span>
-          <span style={{ fontSize: 26, color: GREY, fontFamily: "system-ui, sans-serif" }}>
+          <span style={{ fontSize: 26, color: MUTED }}>
             {site.domain}
           </span>
         </div>

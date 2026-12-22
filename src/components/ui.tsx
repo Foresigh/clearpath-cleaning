@@ -41,7 +41,7 @@ export function Section({
       aria-labelledby={labelledBy}
       className={cn(
         tones[tone],
-        rule && "border-t border-ink",
+        rule && "border-t border-warm-rule",
         "py-(--spacing-section)",
         className,
       )}
@@ -61,7 +61,7 @@ export function Grid({ children, className }: { children: ReactNode; className?:
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   EYEBROW — a drawing annotation: mono, 13px, cobalt, sentence case.
+   EYEBROW — the section label: small, bold, tracked caps in teal.
    Numbered eyebrows read "02 — Commercial cleaning services".
    ───────────────────────────────────────────────────────────────────────────── */
 
@@ -83,7 +83,7 @@ export function Eyebrow({
     <p
       id={id}
       className={cn(
-        "font-mono text-eyebrow",
+        "label-caps",
         tones[tone],
         className,
       )}
@@ -95,7 +95,7 @@ export function Eyebrow({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   BUTTON — flat, square, one cobalt fill. No gradients, no shadows.
+   BUTTON — rounded, one teal fill. No gradients.
    ───────────────────────────────────────────────────────────────────────────── */
 
 type ButtonProps = {
@@ -111,20 +111,20 @@ type ButtonProps = {
 };
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2.5 font-sans font-medium " +
+  "inline-flex items-center justify-center gap-2.5 rounded-(--radius-control) font-sans font-semibold " +
   "transition-[background-color,color,border-color,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] " +
   "disabled:opacity-45 disabled:pointer-events-none";
 
 const buttonSizes = {
-  md: "px-6 py-3 text-small",
-  lg: "px-8 py-4 text-small",
+  md: "px-5 py-3.5 text-small",
+  lg: "px-7 py-[1.0625rem] text-[1rem]",
 } as const;
 
 const buttonVariants = {
   primary: "bg-accent text-white hover:bg-accent-deep",
-  secondary: "border border-ink text-ink hover:bg-ink hover:text-white",
+  secondary: "border-[1.5px] border-line bg-white text-ink hover:border-accent hover:text-accent-deep",
   ghost: "text-ink hover:text-accent-deep px-0",
-  "on-dark": "bg-white text-ink hover:bg-on-dark",
+  "on-dark": "bg-white text-ink hover:bg-mint",
 } as const;
 
 export function Button({
@@ -195,7 +195,7 @@ export function TextLink({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   CARD — a bordered editorial block. Never a drop shadow.
+   CARD — a rounded white block with a soft border.
    ───────────────────────────────────────────────────────────────────────────── */
 
 export function Card({
@@ -212,10 +212,10 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "flex flex-col p-7 md:p-9",
+        "flex flex-col rounded-(--radius-card) p-7 md:p-9",
         tone === "dark"
           ? "border border-on-dark/15 bg-brand-deep"
-          : "border border-ink bg-ground-deep",
+          : "border border-line bg-white",
         className,
       )}
     >
@@ -269,7 +269,7 @@ export function PhotoSlot({
   return (
     <figure
       className={cn(
-        "media-zoom relative overflow-hidden",
+        "media-zoom relative overflow-hidden rounded-(--radius-card)",
         !src && (tone === "dark" ? "photo-placeholder-dark" : "photo-placeholder"),
         className,
       )}

@@ -53,7 +53,7 @@ export default async function CareersPage() {
         </div>
       </PageHero>
 
-      <Section tone="recessed" labelledBy="openings-heading">
+      <Section labelledBy="openings-heading">
         <Grid>
           <div className="col-span-4 md:col-span-4">
             <Eyebrow number="01">Open positions</Eyebrow>

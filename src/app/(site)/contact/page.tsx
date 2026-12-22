@@ -107,9 +107,9 @@ function FormSkeleton() {
       <div className="h-px w-full bg-warm-rule" />
       <div className="mt-14 h-10 w-2/3 bg-ground-deep" />
       <div className="mt-6 h-5 w-1/2 bg-ground-deep" />
-      <div className="mt-10 grid gap-px bg-warm-rule sm:grid-cols-2">
+      <div className="mt-10 grid gap-2.5 sm:grid-cols-2">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-20 bg-ground" />
+          <div key={i} className="h-20 rounded-[0.875rem] bg-ground-deep" />
         ))}
       </div>
     </div>

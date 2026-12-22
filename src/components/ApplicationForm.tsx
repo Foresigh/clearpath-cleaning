@@ -24,7 +24,7 @@ import { Icon } from "./Icons";
 
 const fieldClass = (error?: string) =>
   cn(
-    "mt-2 w-full border bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
+    "mt-2 w-full rounded-xl border-[1.5px] bg-ground-deep px-4 py-3 text-body text-ink transition-colors duration-300",
     error ? "border-danger" : "border-warm-rule focus:border-accent-deep",
   );
 
@@ -151,7 +151,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
 
   if (state === "sent") {
     return (
-      <div ref={sentRef} tabIndex={-1} className="scroll-mt-28 border-t-[3px] border-success bg-success-bg p-6 outline-none md:p-10" role="status">
+      <div ref={sentRef} tabIndex={-1} className="scroll-mt-28 rounded-(--radius-card) border border-[#abefc6] bg-success-bg p-6 outline-none md:p-10" role="status">
         <p className="flex items-center gap-4 font-medium text-success">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -232,14 +232,14 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
   const yesNo = (name: string, question: string) => (
     <fieldset aria-describedby={described(name)} className="min-w-0">
       <legend className="text-small font-medium">{question}</legend>
-      <div className="mt-3 flex gap-px bg-warm-rule" data-invalid={errors[name] ? "" : undefined}>
+      <div className="mt-3 flex gap-2.5 rounded-[0.875rem]" data-invalid={errors[name] ? "" : undefined}>
         {[
           ["yes", "Yes"],
           ["no", "No"],
         ].map(([value, label]) => (
           <label
             key={value}
-            className="flex flex-1 cursor-pointer items-center gap-3 bg-ground p-4 hover:bg-ground-deep has-[:checked]:bg-ground-deep"
+            className="flex flex-1 cursor-pointer items-center gap-3 rounded-[0.875rem] border-[1.5px] border-line bg-white p-4 hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-mint"
           >
             <input
               type="radio"
@@ -295,7 +295,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="mb-10 border-l-[3px] border-danger bg-danger-bg py-4 pl-4 pr-4 outline-none"
+          className="mb-10 rounded-[0.875rem] border border-[#f4c7c3] bg-danger-bg p-4 outline-none"
         >
           <p className="text-body font-medium text-ink">{message}</p>
           {errorList.length > 0 && (
@@ -342,11 +342,11 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
             <fieldset id={fid("availability")} tabIndex={-1} aria-describedby={described("availability")} className="min-w-0 outline-none">
               <legend className="text-small font-medium">When are you available to work?</legend>
               <p className="mt-1 text-small text-warm-grey">Choose all that apply.</p>
-              <div className="mt-3 grid gap-px bg-warm-rule sm:grid-cols-2" data-invalid={errors.availability ? "" : undefined}>
+              <div className="mt-3 grid gap-2.5 rounded-[0.875rem] sm:grid-cols-2" data-invalid={errors.availability ? "" : undefined}>
                 {availabilityOptions.map((o) => (
                   <label
                     key={o.value}
-                    className="flex cursor-pointer items-center gap-3 bg-ground p-4 hover:bg-ground-deep has-[:checked]:bg-ground-deep"
+                    className="flex cursor-pointer items-center gap-3 rounded-[0.875rem] border-[1.5px] border-line bg-white p-4 hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-mint"
                   >
                     <input
                       type="checkbox"
@@ -504,7 +504,7 @@ export function ApplicationForm({ job }: { job?: { id: string; title: string } }
         <button
           type="submit"
           disabled={state === "sending"}
-          className="inline-flex w-full items-center justify-center gap-2.5 bg-brand px-8 py-4 text-small font-medium text-ground transition-colors duration-500 hover:bg-brand-deep disabled:opacity-45 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2.5 rounded-(--radius-control) bg-accent px-8 py-4 text-small font-semibold text-white transition-colors duration-300 hover:bg-accent-deep disabled:opacity-45 sm:w-auto"
         >
           {state === "sending" ? "Sending…" : job ? `Apply for ${job.title}` : "Submit application"}
           <Icon name="arrow" className="h-4 w-4" />

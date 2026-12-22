@@ -96,7 +96,7 @@ export default async function AdminJobsPage({
                       <Link href={`/admin/jobs/${job.id}`} className="font-medium hover:text-accent-deep">
                         {job.title}
                       </Link>
-                      <span className="mt-0.5 block font-mono text-[0.75rem] text-warm-grey">/careers/{job.slug}</span>
+                      <span className="mt-0.5 block text-[0.75rem] text-warm-grey">/careers/{job.slug}</span>
                     </td>
                     <td>{employmentTypeLabel(job.employment_type)}</td>
                     <td>
@@ -119,7 +119,7 @@ export default async function AdminJobsPage({
                           id={`status-${job.id}`}
                           name="status"
                           defaultValue={job.status}
-                          className="border border-ink/25 bg-white px-2 py-1.5 text-small"
+                          className="rounded-lg border-[1.5px] border-line bg-white px-2 py-1.5 text-small"
                         >
                           {jobStatuses.map((s) => (
                             <option key={s.value} value={s.value}>

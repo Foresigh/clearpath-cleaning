@@ -56,7 +56,7 @@ export default async function AdminEstimatesPage({
         description="Submissions from the Request a Complimentary Estimate form on /contact."
       />
 
-      <nav aria-label="Filter by status" className="mb-6 flex flex-wrap gap-0 border-b border-ink">
+      <nav aria-label="Filter by status" className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t) => {
           const active = (status ?? "") === t.value;
           return (
@@ -65,10 +65,10 @@ export default async function AdminEstimatesPage({
               href={t.value ? `/admin/estimates?status=${t.value}` : "/admin/estimates"}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "-mb-px border-b-[3px] px-4 py-2.5 text-small font-medium transition-colors",
+                "rounded-full border-[1.5px] px-4 py-2 text-small font-semibold transition-colors",
                 active
-                  ? "border-accent text-ink"
-                  : "border-transparent text-warm-grey hover:border-ink/30 hover:text-ink",
+                  ? "border-ink bg-ink text-white"
+                  : "border-line bg-white text-warm-grey hover:border-accent hover:text-ink",
               )}
             >
               {t.label}
@@ -90,15 +90,15 @@ export default async function AdminEstimatesPage({
       ) : (
         <ul className="flex flex-col gap-4">
           {data.rows.map((r) => (
-            <li key={r.id} id={`estimate-${r.id}`} className="scroll-mt-6 border border-warm-rule bg-white p-5 transition-colors hover:border-ink/40 md:p-6">
+            <li key={r.id} id={`estimate-${r.id}`} className="scroll-mt-6 overflow-hidden rounded-[1.25rem] border border-[#dfe8ee] bg-white p-5 transition-colors hover:border-[#9fd6cf] md:p-6">
               <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
                     <h2 className="font-display text-[1.25rem] font-semibold">{r.name}</h2>
                     <StatusBadge status={r.status} />
-                    <span className="font-mono text-[0.75rem] text-warm-grey">{formatDate(r.created_at, true)}</span>
+                    <span className="text-[0.75rem] text-warm-grey">{formatDate(r.created_at, true)}</span>
                   </div>
-                  <dl className="mt-4 grid gap-x-6 gap-y-2.5 border-t border-warm-rule pt-4 text-small sm:grid-cols-[9rem_1fr] [&_dt]:font-mono [&_dt]:text-[0.75rem] [&_dt]:leading-[1.6rem]">
+                  <dl className="mt-4 grid gap-x-6 gap-y-2.5 border-t border-warm-rule pt-4 text-small sm:grid-cols-[9rem_1fr] [&_dt]:font-semibold [&_dt]:text-[0.75rem] [&_dt]:leading-[1.6rem]">
                     <dt className="text-warm-grey">Email</dt>
                     <dd className="break-words">
                       <a href={`mailto:${r.email}`} className="underline underline-offset-4">{r.email}</a>
@@ -125,7 +125,7 @@ export default async function AdminEstimatesPage({
                     )}
                   </dl>
                 </div>
-                <form action={saveEstimate} className="flex flex-col gap-3 border-warm-rule bg-ground-deep p-4 lg:border-l">
+                <form action={saveEstimate} className="flex flex-col gap-3 rounded-[0.875rem] bg-ground-deep p-4">
                   <input type="hidden" name="id" value={r.id} />
                   <input type="hidden" name="filter" value={status ?? ""} />
                   <input type="hidden" name="page" value={page} />
@@ -135,7 +135,7 @@ export default async function AdminEstimatesPage({
                     </p>
                   )}
                   <div>
-                    <label htmlFor={`status-${r.id}`} className="block font-mono text-[0.8125rem]">
+                    <label htmlFor={`status-${r.id}`} className="block text-[0.8125rem] font-semibold">
                       Status
                     </label>
                     <select
@@ -152,7 +152,7 @@ export default async function AdminEstimatesPage({
                     </select>
                   </div>
                   <div>
-                    <label htmlFor={`notes-${r.id}`} className="block font-mono text-[0.8125rem]">
+                    <label htmlFor={`notes-${r.id}`} className="block text-[0.8125rem] font-semibold">
                       Admin notes
                     </label>
                     <textarea

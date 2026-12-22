@@ -59,7 +59,7 @@ export default function CommercialPage() {
         </div>
       </PageHero>
 
-      <section className="px-(--spacing-gutter) pb-(--spacing-section)">
+      <section className="relative -mt-10 px-(--spacing-gutter) pb-(--spacing-section) md:-mt-14">
         <FadeUp>
           <PhotoSlot
             ratio="16/9"
@@ -86,9 +86,9 @@ export default function CommercialPage() {
               </h2>
             </div>
             <div className="col-span-4 md:col-span-6 md:col-start-7">
-              <Stagger as="ul" className="grid gap-px bg-warm-rule sm:grid-cols-2">
+              <Stagger as="ul" className="grid gap-2.5 sm:grid-cols-2">
                 {commercial.propertyTypes.map((type) => (
-                  <StaggerItem as="li" key={type} className="bg-ground p-6">
+                  <StaggerItem as="li" key={type} className="rounded-[0.875rem] bg-ground-deep p-5 font-semibold">
                     <span className="text-body">{type}</span>
                   </StaggerItem>
                 ))}

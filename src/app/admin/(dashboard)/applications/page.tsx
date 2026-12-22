@@ -76,7 +76,7 @@ export default async function AdminApplicationsPage({
       <Panel title="Filter" className="mb-6">
         <form method="get" className="grid gap-4 md:grid-cols-[1fr_1fr_2fr_auto] md:items-end">
           <div>
-            <label htmlFor="f-job" className="block font-mono text-[0.8125rem]">
+            <label htmlFor="f-job" className="block text-[0.8125rem] font-semibold">
               Position
             </label>
             <select id="f-job" name="job" defaultValue={filters.job ?? ""} className={`mt-2 ${input}`}>
@@ -91,7 +91,7 @@ export default async function AdminApplicationsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="f-status" className="block font-mono text-[0.8125rem]">
+            <label htmlFor="f-status" className="block text-[0.8125rem] font-semibold">
               Status
             </label>
             <select
@@ -109,7 +109,7 @@ export default async function AdminApplicationsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="f-q" className="block font-mono text-[0.8125rem]">
+            <label htmlFor="f-q" className="block text-[0.8125rem] font-semibold">
               Search name, email or phone
             </label>
             <input
@@ -167,7 +167,7 @@ export default async function AdminApplicationsPage({
                     <td>{a.city}</td>
                     <td>
                       <span className="block">{a.email}</span>
-                      <span className="block font-mono text-[0.75rem] text-warm-grey">{a.phone}</span>
+                      <span className="block text-[0.75rem] text-warm-grey">{a.phone}</span>
                     </td>
                     <td>{a.resume_count > 0 ? "Yes" : "—"}</td>
                     <td>

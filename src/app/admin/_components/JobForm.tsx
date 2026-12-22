@@ -95,7 +95,7 @@ export function JobForm({ job, highlightMissing = false }: { job?: Job; highligh
     props: { defaultValue?: string; hint?: string; required?: boolean; maxLength?: number } = {},
   ) => (
     <div>
-      <label htmlFor={`job-${name}`} className="block font-mono text-[0.8125rem]">
+      <label htmlFor={`job-${name}`} className="block text-[0.8125rem] font-semibold">
         {label}
         {props.required || publishNeeds(name) ? (
           <span className="ml-2 font-normal text-danger" aria-hidden="true">*</span>
@@ -128,7 +128,7 @@ export function JobForm({ job, highlightMissing = false }: { job?: Job; highligh
     props: { defaultValue?: string; hint?: string; rows?: number } = {},
   ) => (
     <div>
-      <label htmlFor={`job-${name}`} className="block font-mono text-[0.8125rem]">
+      <label htmlFor={`job-${name}`} className="block text-[0.8125rem] font-semibold">
         {label}
         {publishNeeds(name) ? (
           <span className="ml-2 font-normal text-danger" aria-hidden="true">*</span>
@@ -189,7 +189,7 @@ export function JobForm({ job, highlightMissing = false }: { job?: Job; highligh
           maxLength: 150,
         })}
         <div>
-          <label htmlFor="job-employmentType" className="block font-mono text-[0.8125rem]">
+          <label htmlFor="job-employmentType" className="block text-[0.8125rem] font-semibold">
             Employment type
           </label>
           <select
@@ -216,7 +216,7 @@ export function JobForm({ job, highlightMissing = false }: { job?: Job; highligh
           maxLength: 100,
         })}
         <div>
-          <label htmlFor="job-status" className="block font-mono text-[0.8125rem]">
+          <label htmlFor="job-status" className="block text-[0.8125rem] font-semibold">
             Status
           </label>
           <p className="mt-1 text-[0.8125rem] text-warm-grey">Only open jobs appear on /careers, and they need every field marked *.</p>
