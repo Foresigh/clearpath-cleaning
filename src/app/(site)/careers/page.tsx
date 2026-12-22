@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand, PageHero } from "@/components/blocks";
+import { PathRail } from "@/components/home/PathRail";
 import { Icon } from "@/components/Icons";
-import { Button, Eyebrow, Grid, Rule, Section } from "@/components/ui";
+import {
+  Accent,
+  AreaSection,
+  ctaClass,
+  HeroCopy,
+  PathSection,
+  PhotoHero,
+  SectionHead,
+  StandardSection,
+} from "@/components/sections";
 import { careers } from "@/config/copy";
 import { site } from "@/config/site";
 import { listOpenJobs } from "@/lib/data/jobs";
@@ -43,89 +52,90 @@ export default async function CareersPage() {
         ])}
       />
 
-      <PageHero eyebrow={careers.heading} heading={careers.subheading} lede={careers.paragraphs[0]}>
-        <p className="text-body text-warm-grey">{careers.paragraphs[1]}</p>
-        <div className="mt-8">
-          <Button href="/careers/apply" size="lg">
-            {careers.cta}
-            <Icon name="arrow" className="h-4 w-4" />
-          </Button>
-        </div>
-      </PageHero>
+      <PhotoHero image="/photography/svc-move.jpg" position="50% 55%">
+        <HeroCopy
+          pill={`${careers.heading} · ${site.metro}, ${site.regionName}`}
+          title={
+            <>
+              Build Your Future With <Accent light>Clear Path</Accent>
+            </>
+          }
+          lede={careers.paragraphs[0]}
+          cta={{ label: careers.cta, href: "/careers/apply" }}
+          checks={null}
+          size="md"
+        />
+      </PhotoHero>
 
-      <Section labelledBy="openings-heading">
-        <Grid>
-          <div className="col-span-4 md:col-span-4">
-            <Eyebrow number="01">Open positions</Eyebrow>
-            <h2 id="openings-heading" className="mt-6 text-display-m">
-              Employment opportunities
-            </h2>
-          </div>
+      <PathRail>
+        <PathSection id="openings" labelledBy="openings-heading">
+          <SectionHead
+            label="Open positions"
+            id="openings-heading"
+            title={
+              <>
+                Employment <Accent>opportunities</Accent>
+              </>
+            }
+            aside={careers.paragraphs[1]}
+          />
 
-          <div className="col-span-4 md:col-span-7 md:col-start-6">
-            {jobs && jobs.length > 0 ? (
-              <ul>
-                {jobs.map((job, i) => (
-                  <li key={job.id}>
-                    {i > 0 && <Rule />}
-                    <Link href={`/careers/${job.slug}`} className="group block py-7 md:py-8">
-                      <div className="flex items-baseline justify-between gap-6">
-                        <h3 className="font-display text-display-s">{job.title}</h3>
-                        <Icon
-                          name="arrow"
-                          className="h-4 w-4 shrink-0 text-accent-deep transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
-                        />
-                      </div>
-                      <p className="mt-2 text-eyebrow uppercase text-warm-grey">
-                        {[employmentTypeLabel(job.employment_type), job.schedule, job.location, job.pay_range]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {job.summary && (
-                        <p className="mt-3 max-w-[60ch] text-body text-warm-grey">{job.summary}</p>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="border-t border-warm-rule pt-8">
-                <p className="font-display text-display-s">
-                  No open positions right now — submit a general application.
-                </p>
-                <p className="mt-4 max-w-[52ch] text-body text-warm-grey">
-                  {jobs === null
-                    ? `Our job listings are temporarily unavailable. You can still apply below, or call ${site.phone}.`
-                    : careers.paragraphs[1]}
-                </p>
-                <div className="mt-8">
-                  <Button href="/careers/apply">
-                    Submit a general application
-                    <Icon name="arrow" className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {jobs && jobs.length > 0 && (
-              <p className="mt-10 text-body text-warm-grey">
-                Don&rsquo;t see the right fit?{" "}
-                <Link href="/careers/apply" className="link-underline text-ink">
-                  Submit a general application
-                </Link>
-                .
+          {jobs && jobs.length > 0 ? (
+            <ul className="mt-11 grid gap-4 md:grid-cols-2">
+              {jobs.map((job) => (
+                <li key={job.id}>
+                  <Link
+                    href={`/careers/${job.slug}`}
+                    className="lift group flex h-full flex-col rounded-[1.375rem] border border-warm-rule bg-white p-7"
+                  >
+                    <span className="flex items-start justify-between gap-6">
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.875rem] bg-mint">
+                        <Icon name="vetted" className="h-6 w-6 text-accent" />
+                      </span>
+                      <Icon
+                        name="arrow"
+                        className="mt-1 h-5 w-5 shrink-0 text-accent transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </span>
+                    <h3 className="mt-6 font-display text-[1.5rem] font-bold leading-tight tracking-[-0.02em]">
+                      {job.title}
+                    </h3>
+                    <p className="mt-2 text-[0.9375rem] font-medium text-accent">
+                      {[employmentTypeLabel(job.employment_type), job.schedule, job.location, job.pay_range]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    {job.summary && <p className="mt-3 leading-relaxed text-warm-grey">{job.summary}</p>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-11 rounded-(--radius-panel) bg-ground-deep p-8 sm:p-11">
+              <p className="font-display text-[1.5rem] font-bold tracking-[-0.02em]">
+                No open positions right now — submit a general application.
               </p>
+              <p className="mt-3 max-w-[52ch] leading-relaxed text-warm-grey">
+                {jobs === null
+                  ? `Our job listings are temporarily unavailable. You can still apply below, or call ${site.phone}.`
+                  : careers.paragraphs[1]}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/careers/apply" className={`${ctaClass} px-6 py-4`}>
+              Submit a general application
+              <Icon name="arrow" className="h-[1.125rem] w-[1.125rem]" />
+            </Link>
+            {jobs && jobs.length > 0 && (
+              <p className="text-warm-grey">Don&rsquo;t see the right fit? We still want to hear from you.</p>
             )}
           </div>
-        </Grid>
-      </Section>
-
-      <CtaBand
-        heading={careers.subheading}
-        body={careers.paragraphs.join(" ")}
-        primaryLabel={careers.cta}
-        primaryHref="/careers/apply"
-      />
+        </PathSection>
+        <StandardSection tone="pale" />
+        <AreaSection tone="white" />
+      </PathRail>
     </>
   );
 }

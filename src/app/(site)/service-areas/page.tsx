@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
-import { CtaBand, PageHero } from "@/components/blocks";
-import { Stagger, StaggerItem } from "@/components/Motion";
-import { Section } from "@/components/ui";
-import { estimate } from "@/config/copy";
+import { PathRail } from "@/components/home/PathRail";
+import {
+  AboutSection,
+  Accent,
+  AreaSection,
+  CareersStrip,
+  EstimateSection,
+  HeroCopy,
+  PhotoHero,
+  ProcessSection,
+  StandardSection,
+  SupplySection,
+} from "@/components/sections";
 import { serviceAreaList, site } from "@/config/site";
 import { pageMeta } from "@/lib/metadata";
 import { breadcrumbSchema, JsonLd } from "@/lib/schema";
@@ -26,34 +35,26 @@ export default function ServiceAreasPage() {
         ])}
       />
 
-      <PageHero eyebrow="Service areas" heading={`Service Areas`} lede={lede} />
+      <PhotoHero image="/photography/split-residential.jpg" position="50% 50%">
+        <HeroCopy
+          pill={`Service areas · ${site.metro}, ${site.regionName}`}
+          title={
+            <>
+              Proudly serving the Treasure <Accent light>Valley</Accent>
+            </>
+          }
+          lede={lede}
+          size="md"
+        />
+      </PhotoHero>
 
-      <Section tone="dark" labelledBy="areas-heading">
-        <h2 id="areas-heading" className="text-display-m">
-          {site.metro}, {site.regionName}
-        </h2>
-        <Stagger
-          as="ul"
-          className="mt-12 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
-        >
-          {site.serviceAreas.map((area) => (
-            <StaggerItem as="li" key={area} className="rounded-(--radius-card) bg-white/[0.06] p-6 md:p-8">
-              <span className="font-display text-display-s text-on-dark">{area}</span>
-            </StaggerItem>
-          ))}
-          <StaggerItem as="li" className="rounded-(--radius-card) bg-white/[0.06] p-6 md:p-8">
-            <span className="text-body text-on-dark-muted">
-              And surrounding {site.metro} communities
-            </span>
-          </StaggerItem>
-        </Stagger>
-      </Section>
+      <PathRail>
+        <AreaSection tone="white" />
+        <ProcessSection />
+        <EstimateSection />
+      </PathRail>
 
-      <CtaBand
-        heading={estimate.heading}
-        body={estimate.paragraphs.join(" ")}
-        tone="light"
-      />
+      <CareersStrip />
     </>
   );
 }

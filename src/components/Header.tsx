@@ -12,12 +12,11 @@ import { Wordmark } from "./Wordmark";
 
 /**
  * A navy utility bar (service area and phone) above a floating white header.
- * On the homepage the header floats over the hero video; everywhere else it
- * sits at the top of the page. Either way it stays in view as you scroll.
+ * Every page opens with a dark hero that slides up underneath the header (the
+ * hero leaves room for it); the header stays in view as you scroll.
  */
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -59,18 +58,9 @@ export function Header() {
       </div>
 
       <header
-        className={cn(
-          "sticky top-0 z-50 px-(--spacing-gutter) pt-3 pb-3",
-          // On the homepage the hero slides up underneath the header.
-          isHome && "-mb-[5.75rem]",
-        )}
+        className="sticky top-0 z-50 -mb-[5.75rem] px-(--spacing-gutter) pb-3 pt-3"
       >
-        <div
-          className={cn(
-            "rounded-[1.125rem] bg-white/[0.97] text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] backdrop-blur",
-            !isHome && "ring-1 ring-line/70",
-          )}
-        >
+        <div className="rounded-[1.125rem] bg-white/[0.97] text-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] backdrop-blur">
           <div className="flex h-[4.25rem] items-center justify-between gap-4 pl-3.5 pr-3">
             <Link
               href="/"

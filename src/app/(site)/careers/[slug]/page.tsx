@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ApplicationForm } from "@/components/ApplicationForm";
-import { DashList } from "@/components/blocks";
+import Link from "next/link";
+import { PathRail } from "@/components/home/PathRail";
 import { Icon } from "@/components/Icons";
-import { Button, Eyebrow, Grid, Lede, Section, TextLink } from "@/components/ui";
+import { Accent, HeroCopy, PathSection, PhotoHero, SectionHead } from "@/components/sections";
+import { careers } from "@/config/copy";
 import { site } from "@/config/site";
 import { getOpenJobBySlug } from "@/lib/data/jobs";
 import { isDatabaseConfigured } from "@/lib/db";
@@ -84,37 +86,32 @@ export default async function JobPage({ params }: Props) {
         ]}
       />
 
-      <section className="px-(--spacing-gutter) pb-16 pt-16 md:pb-20 md:pt-24">
-        <Grid>
-          <div className="col-span-4 md:col-span-8">
-            <Eyebrow>Careers</Eyebrow>
-            <h1 className="mt-7 text-display-xl">{job.title}</h1>
-            <p className="mt-6 text-eyebrow uppercase text-warm-grey">{meta}</p>
-          </div>
-          <div className="col-span-4 flex flex-col justify-end md:col-span-4 md:col-start-9">
-            {job.summary && <Lede>{job.summary}</Lede>}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Button href="#apply" size="lg">
-                Apply Now
-                <Icon name="arrow" className="h-4 w-4" />
-              </Button>
-              <TextLink href="/careers">All positions</TextLink>
-            </div>
-          </div>
-        </Grid>
-      </section>
+      <PhotoHero image="/photography/svc-move.jpg" position="50% 55%">
+        <HeroCopy
+          pill={meta ? `${careers.heading} · ${meta}` : careers.heading}
+          title={job.title}
+          lede={job.summary || careers.paragraphs[0]}
+          cta={{ label: careers.cta, href: "#apply" }}
+          checks={null}
+          size="md"
+        />
+      </PhotoHero>
 
-      {(paragraphs.length > 0 || job.responsibilities.length > 0 || job.requirements.length > 0) && (
-        <Section rule labelledBy="role-heading">
-          <Grid>
-            <div className="col-span-4 md:col-span-4">
-              <h2 id="role-heading" className="text-display-m">
-                About the role
-              </h2>
-            </div>
-            <div className="col-span-4 flex flex-col gap-12 md:col-span-7 md:col-start-6">
+      <PathRail>
+        {(paragraphs.length > 0 || job.responsibilities.length > 0 || job.requirements.length > 0) && (
+          <PathSection labelledBy="role-heading">
+            <SectionHead
+              label="The role"
+              id="role-heading"
+              title={
+                <>
+                  About the <Accent>role</Accent>
+                </>
+              }
+            />
+            <div className="mt-11 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               {paragraphs.length > 0 && (
-                <div className="max-w-[68ch] space-y-5 text-body text-warm-grey">
+                <div className="max-w-[68ch] space-y-5 text-[1.0625rem] leading-relaxed text-warm-grey">
                   {paragraphs.map((p, i) => (
                     <p key={i} className="whitespace-pre-line">
                       {p}
@@ -122,43 +119,57 @@ export default async function JobPage({ params }: Props) {
                   ))}
                 </div>
               )}
-              {job.responsibilities.length > 0 && (
-                <div>
-                  <h3 className="font-display text-display-s">Responsibilities</h3>
-                  <DashList items={job.responsibilities} className="mt-6" />
-                </div>
-              )}
-              {job.requirements.length > 0 && (
-                <div>
-                  <h3 className="font-display text-display-s">Requirements</h3>
-                  <DashList items={job.requirements} className="mt-6" />
-                </div>
-              )}
+              <div className="flex flex-col gap-5">
+                {[
+                  { title: "Responsibilities", items: job.responsibilities },
+                  { title: "Requirements", items: job.requirements },
+                ]
+                  .filter((group) => group.items.length > 0)
+                  .map((group) => (
+                    <div key={group.title} className="rounded-[1.375rem] bg-ground-deep p-7">
+                      <h3 className="font-display text-[1.375rem] font-bold tracking-[-0.02em]">{group.title}</h3>
+                      <ul className="mt-5 flex flex-col gap-3">
+                        {group.items.map((item) => (
+                          <li key={item} className="flex gap-3 leading-relaxed">
+                            <Icon name="check" className="mt-1 h-[1.125rem] w-[1.125rem] shrink-0 text-accent" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+              </div>
             </div>
-          </Grid>
-        </Section>
-      )}
+          </PathSection>
+        )}
 
-      <Section tone="recessed" id="apply" labelledBy="apply-heading">
-        <Grid>
-          <div className="col-span-4 md:col-span-4">
-            <Eyebrow number="01">Apply</Eyebrow>
-            <h2 id="apply-heading" className="mt-6 text-display-m">
-              Apply for {job.title}
-            </h2>
-            <p className="mt-6 max-w-[36ch] text-body text-warm-grey">
-              It takes about five minutes. Questions? Call{" "}
-              <a href={site.phoneHref} className="link-underline text-ink">
-                {site.phone}
-              </a>
-              .
-            </p>
-          </div>
-          <div className="col-span-4 md:col-span-7 md:col-start-6">
+        <PathSection id="apply" labelledBy="apply-heading" tone="pale">
+          <SectionHead
+            label="Apply"
+            id="apply-heading"
+            title={
+              <>
+                Apply for <Accent>{job.title}</Accent>
+              </>
+            }
+            aside={
+              <>
+                It takes about five minutes. Questions? Call{" "}
+                <a href={site.phoneHref} className="font-semibold text-ink underline-offset-4 hover:underline">
+                  {site.phone}
+                </a>
+                .{" "}
+                <Link href="/careers" className="font-semibold text-accent underline-offset-4 hover:underline">
+                  All positions
+                </Link>
+              </>
+            }
+          />
+          <div className="mt-11 rounded-(--radius-panel) bg-white p-6 sm:p-10">
             <ApplicationForm job={{ id: job.id, title: job.title }} />
           </div>
-        </Grid>
-      </Section>
+        </PathSection>
+      </PathRail>
     </>
   );
 }

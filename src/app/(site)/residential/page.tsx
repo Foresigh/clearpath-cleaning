@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
-import { CtaBand, DashList, PageHero, StandardBar } from "@/components/blocks";
-import { Icon } from "@/components/Icons";
-import { FadeUp } from "@/components/Motion";
-import { Button, Eyebrow, Grid, Lede, PhotoSlot, Section, TextLink } from "@/components/ui";
+import Image from "next/image";
+import { PathRail } from "@/components/home/PathRail";
+import { Icon, type IconName } from "@/components/Icons";
+import {
+  Accent,
+  CareersStrip,
+  EstimateSection,
+  HeroCopy,
+  PathSection,
+  PhotoHero,
+  ProcessSection,
+  SectionHead,
+  StandardSection,
+} from "@/components/sections";
 import { estimate, residential } from "@/config/copy";
 import { site } from "@/config/site";
 import { pageMeta } from "@/lib/metadata";
@@ -14,6 +24,16 @@ export const metadata: Metadata = pageMeta({
   path: "/residential",
   ogDescription: residential.subheading,
 });
+
+/** One photograph per residential service, in the order copy.ts lists them. */
+const media: { img: string; alt: string; icon: IconName }[] = [
+  { img: "/photography/res-bedroom.jpg", alt: "A bright, freshly cleaned living space", icon: "home" },
+  { img: "/photography/svc-deep.jpg", alt: "A gleaming, freshly deep-cleaned bathroom", icon: "guarantee" },
+  { img: "/photography/svc-recurring.jpg", alt: "A clean, tidy kitchen", icon: "refresh" },
+  { img: "/photography/split-residential.jpg", alt: "An empty, sunlit apartment room with a wooden floor", icon: "apartment" },
+  { img: "/photography/svc-move.jpg", alt: "A freshly cleaned, empty apartment ready for move-in", icon: "keys" },
+];
+const services = residential.services.map((name, i) => ({ name, ...media[i] }));
 
 export default function ResidentialPage() {
   return (
@@ -33,102 +53,65 @@ export default function ResidentialPage() {
         ]}
       />
 
-      <PageHero
-        eyebrow={residential.heading}
-        heading={residential.subheading}
-        lede={residential.paragraphs[1]}
-      >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Button href="/contact?path=residential" size="lg">
-            {estimate.cta}
-            <Icon name="arrow" className="h-4 w-4" />
-          </Button>
-          <TextLink href={site.phoneHref}>{site.phone}</TextLink>
-        </div>
-      </PageHero>
+      <PhotoHero image="/photography/res-hero.jpg" position="50% 55%">
+        <HeroCopy
+          pill={`Residential Cleaning · ${site.metro}, ${site.regionName}`}
+          title={
+            <>
+              Residential <Accent light>Cleaning</Accent>
+            </>
+          }
+          lede={residential.paragraphs[0]}
+          cta={{ label: estimate.cta, href: "#estimate" }}
+          checks={["No-obligation service proposal", "One-time or recurring", "Daytime, evening & weekend"]}
+        />
+      </PhotoHero>
 
-      <section className="relative -mt-10 px-(--spacing-gutter) pb-(--spacing-section) md:-mt-14">
-        <FadeUp>
-          <PhotoSlot
-            ratio="16/9"
-            src="/photography/res-hero.jpg"
-            priority
-            sizes="100vw"
-            alt="A sitting room in soft daylight: a dark sofa, a pale chest of drawers, a floor lamp and two plants against a bare wall."
-            note="Hero image. Editorial interior, natural light, no people, warm grade. 16:9."
-            className="w-full"
+      <PathRail>
+        <PathSection id="services" labelledBy="services-heading">
+          <SectionHead
+            label="Residential cleaning"
+            id="services-heading"
+            title={
+              <>
+                Experience the comfort of a <Accent>professionally maintained</Accent> home.
+              </>
+            }
+            aside={residential.paragraphs[1]}
           />
-        </FadeUp>
-      </section>
+          <ul className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+            {services.map((svc, i) => (
+              <li
+                key={svc.name}
+                className={`media-zoom lift overflow-hidden rounded-[1.375rem] border border-warm-rule bg-white ${
+                  i < 2 ? "lg:col-span-3" : "lg:col-span-2"
+                }`}
+              >
+                <div className={`relative overflow-hidden bg-warm-rule ${i < 2 ? "h-64" : "h-48"}`}>
+                  <Image
+                    src={svc.img}
+                    alt={svc.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="photo-grade object-cover"
+                  />
+                </div>
+                <div className="flex items-center gap-3 px-6 py-5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint">
+                    <Icon name={svc.icon} className="h-5 w-5 text-accent" />
+                  </span>
+                  <h3 className="font-display text-[1.25rem] font-bold tracking-[-0.02em]">{svc.name}</h3>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </PathSection>
+        <ProcessSection image="/photography/process-05.jpg" alt="A bright white hallway, clean from end to end" />
+        <StandardSection />
+        <EstimateSection initialKind="res" />
+      </PathRail>
 
-      <StandardBar />
-
-      {/* ── 01 SERVICES ────────────────────────────────────────────────────── */}
-      <Section labelledBy="services-heading">
-        <Grid>
-          <div className="col-span-4 md:col-span-5">
-            <FadeUp>
-              <Eyebrow number="01">Residential services</Eyebrow>
-              <h2 id="services-heading" className="mt-6 text-display-l">
-                {residential.subheading}
-              </h2>
-              <Lede className="mt-6">{residential.paragraphs[0]}</Lede>
-            </FadeUp>
-          </div>
-          <div className="col-span-4 flex flex-col justify-center md:col-span-6 md:col-start-7">
-            <FadeUp delay={0.08}>
-              <DashList items={residential.services} />
-              <p className="mt-10 max-w-[52ch] text-body text-warm-grey">
-                {residential.paragraphs[1]}
-              </p>
-            </FadeUp>
-          </div>
-        </Grid>
-      </Section>
-
-      {/* ── 02 PHOTO BAND ──────────────────────────────────────────────────── */}
-      <Section tone="dark" labelledBy="plan-heading">
-        <Grid>
-          <div className="col-span-4 md:col-span-6">
-            <FadeUp>
-              <PhotoSlot
-                tone="dark"
-                ratio="4/5"
-                src="/photography/res-bedroom.jpg"
-                alt="A tidy sitting room with a patterned rug, a low sofa and a radiator beneath a shuttered window."
-                note="Editorial interior detail. Natural light, no people, warm grade. 4:5."
-                sizes="(max-width: 768px) 100vw, 46vw"
-              />
-            </FadeUp>
-          </div>
-          <div className="col-span-4 flex flex-col justify-center md:col-span-5 md:col-start-8">
-            <FadeUp delay={0.1}>
-              <Eyebrow number="02" tone="dark">
-                Personalized cleaning plans
-              </Eyebrow>
-              <h2 id="plan-heading" className="mt-6 text-display-l">
-                {estimate.paragraphs[0]}
-              </h2>
-              <Lede tone="dark" className="mt-6">
-                {estimate.paragraphs[1]}
-              </Lede>
-              <div className="mt-10">
-                <TextLink href="/process" tone="dark">
-                  See our process
-                </TextLink>
-              </div>
-            </FadeUp>
-          </div>
-        </Grid>
-      </Section>
-
-      <CtaBand
-        heading={estimate.heading}
-        body={estimate.paragraphs.join(" ")}
-        primaryHref="/contact?path=residential"
-        secondaryLabel="Managing a commercial property instead?"
-        secondaryHref="/commercial"
-      />
+      <CareersStrip />
     </>
   );
 }

@@ -14,7 +14,7 @@ import { Icon } from "../Icons";
  * Incomplete steps get a red box and a message; a sent request shows success.
  */
 
-type Kind = "com" | "res";
+export type Kind = "com" | "res";
 const commercialTypes = propertyTypes.filter((p) => p.value !== "home");
 const servicesFor: Record<Kind, readonly string[]> = {
   com: ["janitorial", "deep", "carpet", "windows", "floor-care", "move", "post-construction", "supply", "unsure"],
@@ -68,10 +68,10 @@ function ChipGroup({
   );
 }
 
-export function EstimateBuilder() {
+export function EstimateBuilder({ initialKind }: { initialKind?: Kind }) {
   const [step, setStep] = useState(1);
-  const [kind, setKind] = useState<Kind | "">("");
-  const [propertyType, setPropertyType] = useState("");
+  const [kind, setKind] = useState<Kind | "">(initialKind ?? "");
+  const [propertyType, setPropertyType] = useState(initialKind === "res" ? "home" : "");
   const [size, setSize] = useState("");
   const [frequency, setFrequency] = useState("");
   const [services, setServices] = useState<string[]>([]);

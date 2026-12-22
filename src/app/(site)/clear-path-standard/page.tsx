@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
-import { CtaBand, PageHero } from "@/components/blocks";
-import { Icon } from "@/components/Icons";
-import { Stagger, StaggerItem } from "@/components/Motion";
-import { Section } from "@/components/ui";
-import { estimate, standard } from "@/config/copy";
+import { PathRail } from "@/components/home/PathRail";
+import {
+  AboutSection,
+  Accent,
+  AreaSection,
+  CareersStrip,
+  EstimateSection,
+  HeroCopy,
+  PhotoHero,
+  ProcessSection,
+  StandardSection,
+  SupplySection,
+} from "@/components/sections";
+import { standard } from "@/config/copy";
 import { pageMeta } from "@/lib/metadata";
 import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 
@@ -24,34 +33,27 @@ export default function StandardPage() {
         ])}
       />
 
-      <PageHero eyebrow={standard.heading} heading={standard.subheading} lede={standard.intro} />
+      <PhotoHero image="/photography/svc-janitorial.jpg" position="50% 60%">
+        <HeroCopy
+          pill={standard.heading}
+          title={
+            <>
+              The Clear Path <Accent light>Standard</Accent>
+            </>
+          }
+          lede={`${standard.subheading} ${standard.intro}`}
+          size="md"
+        />
+      </PhotoHero>
 
-      <Section labelledBy="commitments-heading">
-        <h2 id="commitments-heading" className="sr-only">
-          Six core commitments
-        </h2>
-        <Stagger as="ol" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {standard.commitments.map((item, i) => (
-            <StaggerItem as="li" key={item.title} className="rounded-(--radius-card) bg-ground-deep p-8 md:p-10">
-              <div className="flex items-center gap-4">
-                <Icon name={item.icon} className="h-7 w-7 text-accent-deep" />
-                <span className="text-eyebrow uppercase text-accent-deep">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-display-s">{item.title}</h3>
-              <p className="mt-4 max-w-[44ch] text-body text-warm-grey">{item.body}</p>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </Section>
+      <PathRail>
+        <StandardSection />
+        <ProcessSection image="/photography/process-03.jpg" alt="A spotless stone reception counter" />
+        <SupplySection tone="white" />
+        <EstimateSection />
+      </PathRail>
 
-      <CtaBand
-        heading={estimate.heading}
-        body={estimate.paragraphs.join(" ")}
-        secondaryLabel="See our process"
-        secondaryHref="/process"
-      />
+      <CareersStrip />
     </>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ApplicationForm } from "@/components/ApplicationForm";
-import { Eyebrow, Grid, Lede, Section, TextLink } from "@/components/ui";
+import Link from "next/link";
+import { PathRail } from "@/components/home/PathRail";
+import { Accent, HeroCopy, PathSection, PhotoHero, SectionHead } from "@/components/sections";
 import { careers } from "@/config/copy";
 import { site } from "@/config/site";
 import { getOpenJobBySlug } from "@/lib/data/jobs";
@@ -34,7 +36,6 @@ export default async function ApplyPage({
   const params = await searchParams;
   const slug = typeof params.job === "string" ? params.job : undefined;
   const job = await loadJob(slug);
-  const heading = job ? `Apply for ${job.title}` : "General application";
 
   return (
     <>
@@ -46,37 +47,53 @@ export default async function ApplyPage({
         ])}
       />
 
-      <section className="px-(--spacing-gutter) pb-16 pt-16 md:pb-20 md:pt-24">
-        <Grid>
-          <div className="col-span-4 md:col-span-7">
-            <Eyebrow>{careers.subheading}</Eyebrow>
-            <h1 className="mt-7 text-display-xl">{heading}</h1>
-          </div>
-          <div className="col-span-4 flex flex-col justify-end md:col-span-4 md:col-start-9">
-            <Lede>{careers.paragraphs[0]}</Lede>
-            {slug && !job && (
-              <p className="mt-6 text-small text-warm-grey">
-                That position is no longer open, but you are welcome to submit a general
-                application.
-              </p>
-            )}
-            <div className="mt-6">
-              <TextLink href="/careers">See open positions</TextLink>
-            </div>
-          </div>
-        </Grid>
-      </section>
+      <PhotoHero image="/photography/svc-move.jpg" position="50% 55%">
+        <HeroCopy
+          pill={careers.subheading}
+          title={
+            job ? (
+              <>
+                Apply for <Accent light>{job.title}</Accent>
+              </>
+            ) : (
+              <>
+                General <Accent light>application</Accent>
+              </>
+            )
+          }
+          lede={careers.paragraphs[0]}
+          cta={null}
+          checks={null}
+          size="md"
+        />
+      </PhotoHero>
 
-      <Section tone="recessed" rule labelledBy="form-heading">
-        <h2 id="form-heading" className="sr-only">
-          Application form
-        </h2>
-        <Grid>
-          <div className="col-span-4 md:col-span-10 lg:col-span-8">
+      <PathRail>
+        <PathSection labelledBy="form-heading" tone="pale">
+          <SectionHead
+            label="Online application"
+            id="form-heading"
+            title={
+              <>
+                Join our growing <Accent>team</Accent>
+              </>
+            }
+            aside={
+              <>
+                {slug && !job
+                  ? "That position is no longer open, but you are welcome to submit a general application. "
+                  : `${careers.paragraphs[1]} `}
+                <Link href="/careers" className="font-semibold text-accent underline-offset-4 hover:underline">
+                  See open positions
+                </Link>
+              </>
+            }
+          />
+          <div className="mt-11 rounded-(--radius-panel) bg-white p-6 sm:p-10">
             <ApplicationForm job={job ? { id: job.id, title: job.title } : undefined} />
           </div>
-        </Grid>
-      </Section>
+        </PathSection>
+      </PathRail>
     </>
   );
 }
